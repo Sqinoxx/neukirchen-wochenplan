@@ -83,7 +83,7 @@ main{padding-block:clamp(32px,5vw,60px) 28px}
 .info p{line-height:1.35;text-wrap:pretty}.info p+p{margin-top:5px}
 .info dl{margin:0 0 4px;display:grid;grid-template-columns:max-content 1fr;gap:1px 18px;font-weight:700;font-size:20px}.info dd{margin:0}
 footer{padding-block:28px 44px;font-size:17px;color:var(--leise)}footer p+p{margin-top:8px}
-footer a{color:var(--ink)}#pdf{display:inline-block;padding-block:8px;font-weight:700;font-size:19px}
+footer a{color:var(--ink)}#impressum{margin-top:14px}#impressum summary{color:var(--ink)}#pdf{display:inline-block;padding-block:8px;font-weight:700;font-size:19px}
 </style>
 <main class="band"><div class="innen">
   <div id="liste"></div>
@@ -94,6 +94,12 @@ footer a{color:var(--ink)}#pdf{display:inline-block;padding-block:8px;font-weigh
   <p><a id="pdf" href="https://www.dioezese-linz.at/neukirchen-enknach">Original-Wochenplan mit Messintentionen (PDF)</a></p>
   <p id="stand"></p>
   <p>Inoffizielle Übersicht, automatisch ausgelesen. Es gilt der Wochenplan der <a href="https://www.dioezese-linz.at/neukirchen-enknach">Pfarre</a>.</p>
+  <details id="impressum"><summary>Impressum</summary>
+    <p>Diese Seite ist ein privates, inoffizielles Projekt. Sie wird nicht von der Pfarre betrieben.</p>
+    <p><b>Quelle der Termine und Kontakt der Pfarre</b><br>Pfarrgemeinde Neukirchen an der Enknach<br>Pfarrgasse 3, 5145 Neukirchen an der Enknach<br>Telefon: <a href="tel:+4377292206">07729/2206</a> (Kanzlei)<br><a href="mailto:neukirchen.enknach@dioezese-linz.at">neukirchen.enknach@dioezese-linz.at</a></p>
+    <p>Medieninhaber der offiziellen Pfarrseite ist die Pfarre Braunau: <a href="https://www.dioezese-linz.at/pfarre/4247/impressum">Impressum der Pfarre</a></p>
+    <p>Fehler auf dieser Seite bitte <a href="https://github.com/Sqinoxx/neukirchen-wochenplan/issues">hier melden</a>, nicht bei der Pfarre.</p>
+  </details>
 </div></footer>
 
 <script src="termine.js"></script>

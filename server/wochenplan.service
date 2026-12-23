@@ -1,0 +1,7 @@
+[Unit]
+Description=Wochenplan Neukirchen auslesen und veröffentlichen
+
+[Service]
+Type=oneshot
+ExecStart=%h/neukirchen-wochenplan/server/aktualisieren.sh
+TimeoutStartSec=45min

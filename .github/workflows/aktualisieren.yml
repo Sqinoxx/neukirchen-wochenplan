@@ -1,5 +1,5 @@
 # Kein Abruf der Pfarrseite von hier: Der Server der Diözese lässt GitHub nicht zuverlässig durch
-# (429, Timeout). Die Daten in site/ werden auf einem eigenen Rechner geholt und gepusht.
+# (429, Timeout). Die Daten in site/ holt und pusht ein eigener Server, siehe Ordner server/.
 name: Wochenplan veröffentlichen
 on:
   workflow_dispatch:
@@ -19,6 +19,7 @@ jobs:
       url: ${{ steps.seite.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
@@ -28,3 +29,5 @@ jobs:
         with: { path: site }
       - id: seite
         uses: actions/deploy-pages@v4
+      # Die Seite ist da schon online. Auffälligkeiten bei neuen Terminen melden (E-Mail von GitHub)
+      - run: git diff --quiet HEAD~1 -- site/termine.js || python waechter.py warnungen

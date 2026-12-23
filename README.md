@@ -4,18 +4,30 @@ Zeigt die Termine aus dem jeweils aktuellen Wochenplan-PDF der Pfarre als einfac
 
 ## So funktioniert es
 
-1. `scraper.py` läuft auf einem eigenen Rechner, nicht auf GitHub: Der Server der Diözese lässt GitHub nicht zuverlässig durch (429, Timeout).
-2. Das Skript öffnet die Pfarrseite und sucht den Link „WOCHENPLAN …“. Die PDF-Adresse ändert sich mit jedem Plan, deshalb ist sie nirgends fest eingetragen.
-3. Es liest das PDF aus und schreibt `site/termine.js` und `site/status.js`.
-4. Nach dem Push testet und veröffentlicht GitHub Actions den Ordner `site` auf GitHub Pages.
+1. Ein eigener Ubuntu-Server startet 2x täglich (gegen 6:17 und 17:17 Uhr) `server/aktualisieren.sh`. GitHub selbst kann den Plan nicht holen: Der Server der Diözese lässt GitHub nicht zuverlässig durch (429, Timeout).
+2. `scraper.py` öffnet die Pfarrseite und sucht den Link „WOCHENPLAN …“. Die PDF-Adresse ändert sich mit jedem Plan, deshalb ist sie nirgends fest eingetragen.
+3. Es liest das PDF aus und schreibt `site/termine.js` und `site/status.js`. Der Server pusht beides.
+4. GitHub Actions testet und veröffentlicht den Ordner `site` auf GitHub Pages.
 
-Findet das Skript keinen Link oder zu wenige Termine, bricht es ab. Die letzte gute Version bleibt online, und nach 3 Tagen ohne Prüfung weist die Seite selbst darauf hin.
+Findet das Skript keinen Link oder zu wenige Termine, bricht es ab und die letzte gute Version bleibt online.
 
-## Einrichten
+## Benachrichtigungen
 
-1. Neues GitHub-Repository anlegen (Branch `main`) und diesen Ordner hochladen, samt `.github`.
-2. Settings → Pages → Source: **GitHub Actions**.
-3. Actions → „Wochenplan veröffentlichen“ → **Run workflow**.
+GitHub schickt eine E-Mail, wenn
+- die letzte Prüfung mehr als 26 Stunden her ist (`waechter.yml`, 2x täglich). Das deckt Serverausfall, Sperre und geändertes Layout ab.
+- beim Auslesen eines neuen Plans etwas Auffälliges war, zum Beispiel ein Wochentag, der nicht zum Datum passt.
+
+Probealarm: `gh workflow run waechter.yml -f stunden=0`
+
+## Server
+
+Ordner `~/neukirchen-wochenplan`, Dienst `wochenplan.timer` (ohne root). Der Deploy-Key gilt nur für dieses Repository.
+
+    systemctl --user list-timers wochenplan.timer    # nächster Lauf
+    systemctl --user start wochenplan                # jetzt ausführen
+    journalctl --user -u wochenplan -n 50            # Protokoll
+
+Der Server pusht 2x täglich. Vor Änderungen am eigenen Rechner deshalb zuerst `git pull`.
 
 ## Lokal testen
 
@@ -28,6 +40,8 @@ Findet das Skript keinen Link oder zu wenige Termine, bricht es ab. Die letzte g
 ## Gut zu wissen
 
 - Messintentionen (Namen) werden weggelassen. Welche Zeilen erscheinen dürfen, steht in `ERLAUBT` in `scraper.py`.
+- Veranstaltungen in den Verlautbarungen mit Datum und Uhrzeit werden eigene Termine (`ereignisse()`).
+- Erscheint ein neuer Plan früher, bleiben die offenen Tage des alten Plans stehen.
 - Der Plan nennt kein Jahr. Es wird aus dem Erstelldatum des PDFs abgeleitet, der Wochentag dient als Kontrolle.
 - Verlautbarungen werden gekürzt (`kurz()` in `scraper.py`). Sätze ohne passendes Muster bleiben wörtlich.
 - Das Kirchenfenster und die Grundfarbe wechseln mit dem Kirchenjahr (berechnet in `site/index.html`).

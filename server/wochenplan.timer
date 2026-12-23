@@ -1,0 +1,12 @@
+[Unit]
+Description=Wochenplan Neukirchen 2x täglich
+
+[Timer]
+OnCalendar=*-*-* 06:17:00
+OnCalendar=*-*-* 17:17:00
+RandomizedDelaySec=10min
+# War der Server zu der Zeit aus, wird der Lauf nachgeholt
+Persistent=true
+
+[Install]
+WantedBy=timers.target

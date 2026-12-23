@@ -1,0 +1,20 @@
+# Meldet sich der Server länger nicht, schlägt dieser Lauf fehl und GitHub schickt eine E-Mail
+name: Wächter
+on:
+  schedule:
+    - cron: "41 8,18 * * *"   # UTC
+  workflow_dispatch:
+    inputs:
+      stunden:
+        description: Erlaubtes Alter in Stunden (0 = Probealarm)
+        default: "26"
+permissions:
+  contents: read
+jobs:
+  alter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 waechter.py alter "$STUNDEN"
+        env:
+          STUNDEN: ${{ inputs.stunden || '26' }}
