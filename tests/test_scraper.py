@@ -4,6 +4,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import scraper as s
@@ -76,6 +77,21 @@ class Test(unittest.TestCase):
                          {"titel": "Krippe", "zeiten": [], "text": ["Ab 24. Dezember geöffnet"]})
         self.assertEqual(k("Wer hilft beim Putzen?")["text"], ["Wer hilft beim Putzen?"])
         self.assertIsNone(k("Vielen Dank für alles!"))
+
+    def test_zu_viele_anfragen(self):
+        def antwort(status, **kopf):
+            return mock.Mock(status_code=status, headers=kopf)
+        def lauf(*antworten):
+            with mock.patch("requests.get", side_effect=antworten) as get, \
+                    mock.patch.object(s.time, "sleep") as pause, mock.patch("builtins.print"):
+                try:
+                    return s.hole("https://example.org").status_code, get.call_count, pause.call_args_list
+                except s.PlanFehler:
+                    return "aufgegeben", get.call_count, pause.call_args_list
+        zuviel = antwort(429, **{"Retry-After": "90"})
+        self.assertEqual(lauf(zuviel, antwort(200)), (200, 2, [mock.call(90)]))
+        self.assertEqual(lauf(zuviel, zuviel), ("aufgegeben", 2, [mock.call(90)]))
+        self.assertEqual(lauf(antwort(429, **{"Retry-After": "86400"})), ("aufgegeben", 1, []))
 
     def test_link(self):
         html = """<a href="/dl/alt/Woche_KW_47_pdf">WOCHENPLAN vom 15.11. bis 5.12.26</a>

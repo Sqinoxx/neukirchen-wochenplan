@@ -23,6 +23,7 @@ SEITE = "https://www.dioezese-linz.at/neukirchen-enknach"
 ZIEL = Path(__file__).parent / "site"
 KOPF = {"User-Agent": "Wochenplan-Uebersicht/1.0 (privat, 3x taeglich)"}
 PAUSE = 30  # Sekunden zwischen zwei Abrufen, laut robots.txt (Request-rate: 1/30)
+MAX_WARTEN = 900  # länger als 15 Minuten wartet der Scraper nicht auf den Server
 
 TAGE = {"MO": 0, "DI": 1, "MI": 2, "DO": 3, "D0": 3, "FR": 4, "SA": 5, "SO": 6}
 MONATE = {m: i for i, ms in enumerate(
@@ -71,14 +72,29 @@ def finde_plan(html, basis=SEITE):
     return max(treffer)[3:]
 
 
-def hole_live():
+def hole(url):
+    """Ruft eine Adresse ab. Bittet der Server um langsamere Abrufe (429), wird so lange
+    gewartet wie verlangt und genau einmal neu versucht. Eine Sperre wird nicht umgangen."""
     import requests
-    r = requests.get(SEITE, headers=KOPF, timeout=30)
+    for versuch in (1, 2):
+        r = requests.get(url, headers=KOPF, timeout=60)
+        if r.status_code != 429:
+            break
+        wunsch = r.headers.get("Retry-After", "")
+        warten = max(PAUSE, int(wunsch)) if wunsch.isdigit() else 120
+        print(f"429 von {url} (Versuch {versuch}, Retry-After: {wunsch or 'fehlt'}, Server: {r.headers.get('Server', '?')})", flush=True)
+        if versuch == 2 or warten > MAX_WARTEN:
+            raise PlanFehler("Der Server der Diözese lehnt den Abruf ab (429, zu viele Anfragen)")
+        time.sleep(warten)
     r.raise_for_status()
+    return r
+
+
+def hole_live():
+    r = hole(SEITE)
     url, _ = finde_plan(r.text)
     time.sleep(PAUSE)
-    p = requests.get(url, headers=KOPF, timeout=60)
-    p.raise_for_status()
+    p = hole(url)
     if not p.content.startswith(b"%PDF"):
         raise PlanFehler(f"Kein PDF unter {url}")
     return p.content, url
