@@ -1,0 +1,76 @@
+# Plan: Wochenplan-Website fertig machen und online bringen
+
+Für Claude Code. Arbeite die Schritte der Reihe nach ab und hake sie hier ab. Erkläre kurz auf Deutsch, was du tust.
+
+## Ziel
+
+Eine öffentliche Seite unter `https://sqinoxx.github.io/neukirchen-wochenplan/`, die die Termine aus dem aktuellen Wochenplan der Pfarre Neukirchen an der Enknach zeigt und sich ohne Zutun aktualisiert.
+
+## Was schon da ist
+
+| Datei | Aufgabe |
+|---|---|
+| `scraper.py` | Pfarrseite öffnen, neuestes PDF finden, auslesen, `site/termine.js` schreiben |
+| `site/index.html` | Fertige Seite mit Kirchenfenster je nach Kirchenjahr |
+| `tests/test_scraper.py` | Tests mit erfundenen Namen |
+| `.github/workflows/aktualisieren.yml` | 3x täglich: testen, auslesen, veröffentlichen |
+
+Quelle: https://www.dioezese-linz.at/neukirchen-enknach
+
+**Noch nie getestet:** der Live-Abruf der Pfarrseite und der Workflow auf GitHub. Das Auslesen lief bisher nur mit dem PDF für 6.12. bis 31.12.2026.
+
+## Regeln
+
+- Namen aus Messintentionen (Spender, Verstorbene) dürfen nie in `site/`, in Tests oder in Commits landen. Keine PDFs committen.
+- Die Seite bleibt als inoffiziell gekennzeichnet und verlinkt auf das Original-PDF.
+- Das Design nicht ohne Rückfrage ändern.
+- Höchstens 3 Abrufe am Tag im Betrieb. Sperrt die Diözese den Zugriff, nicht umgehen (keine Proxys, kein vorgetäuschter Browser), sondern Schritt 6 nehmen.
+- Keine Tokens oder Passwörter in Dateien oder Commits.
+
+## Schritte
+
+### 1. Lokal zum Laufen bringen
+- [x] Virtuelle Umgebung `.venv` anlegen, `pip install -r requirements.txt`
+- [x] `python -m unittest discover tests`: alle Tests grün
+
+### 2. Live-Abruf testen
+- [x] https://www.dioezese-linz.at/robots.txt lesen. Verbietet sie den Abruf, anhalten und fragen.
+- [x] `python scraper.py` ohne Argument starten
+- [x] (nicht nötig, Link wurde gefunden) Wird der Link nicht gefunden: echtes HTML ansehen, `finde_plan()` anpassen, Test ergänzen
+- [x] Ergebnis mit dem PDF vergleichen: jedes Datum, jede Uhrzeit, jedes „KEIN Gottesdienst“
+- [x] `site/termine.js` auf Namen aus Messintentionen prüfen
+
+### 3. Seite ansehen
+- [x] `python -m http.server -d site` starten und mir http://localhost:8000 nennen
+- [x] Auf mein OK warten, denn danach wird alles öffentlich
+
+### 4. Auf GitHub laden
+- [ ] `gh auth status` prüfen. Fehlt das Recht `workflow`: `gh auth refresh -s workflow`
+- [ ] `git init -b main`, prüfen was committet wird, committen
+- [ ] `gh repo create Sqinoxx/neukirchen-wochenplan --public --source=. --push`
+  (Gibt es das Repository schon: nur `remote` setzen und pushen, nichts überschreiben)
+
+### 5. Website einschalten
+- [ ] Pages aktivieren: `gh api repos/Sqinoxx/neukirchen-wochenplan/pages -X POST -f build_type=workflow`
+  (Klappt das nicht: Settings → Pages → Source → „GitHub Actions“)
+- [ ] `gh workflow run aktualisieren.yml`, dann mit `gh run watch` verfolgen.
+  Der erste Lauf direkt nach dem Push darf scheitern, weil Pages da noch aus war.
+- [ ] Bei Fehlern `gh run view --log-failed` lesen, beheben, neu starten
+
+### 6. Nur falls GitHub von der Diözese geblockt wird
+Typisch: Schritt 2 klappt lokal, auf GitHub kommt Timeout oder 403.
+- [ ] Mir Bescheid geben und diese Wege vorschlagen:
+  1. Scraper täglich auf meinem Rechner laufen lassen, der `site/termine.js` pusht. Dann im Workflow den Schritt `python scraper.py` entfernen.
+  2. Bei der Pfarre oder Diözese nach einer Freigabe fragen.
+
+### 7. Abnahme
+- [ ] Die öffentliche Adresse lädt, zeigt den richtigen nächsten Termin und unten „Zuletzt geprüft“ von heute
+- [ ] Am Handy (390 px) nichts abgeschnitten, hell und dunkel lesbar
+- [ ] Link zum Original-PDF funktioniert
+- [ ] Mir die Adresse nennen und sagen, was offen ist
+
+## Danach
+
+- **Anfang Jänner 2027:** Sobald der nächste Wochenplan da ist, das Ergebnis einmal mit dem PDF vergleichen. Erst dann ist klar, dass der Scraper auch mit einem zweiten Plan zurechtkommt.
+- **Impressum:** Mich fragen, welche Angaben auf die Seite sollen. In Österreich kann für Websites eine Offenlegungspflicht gelten (§ 25 Mediengesetz).
+- **Ideen, nur auf Wunsch:** Kalender-Abo (.ics), eigene Domain, Fenster nach einem Foto der echten Kirche.
