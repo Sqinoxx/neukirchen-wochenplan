@@ -11,13 +11,15 @@ Eine öffentliche Seite unter `https://sqinoxx.github.io/neukirchen-wochenplan/`
 | Datei | Aufgabe |
 |---|---|
 | `scraper.py` | Pfarrseite öffnen, neuestes PDF finden, auslesen, `site/termine.js` schreiben |
+| `server/` | Ablauf und Zeitsteuerung für den Ubuntu-Server |
+| `waechter.py`, `.github/workflows/waechter.yml` | E-Mail, wenn Prüfungen ausbleiben oder etwas auffällig ist |
 | `site/index.html` | Fertige Seite mit Kirchenfenster je nach Kirchenjahr |
 | `tests/test_scraper.py` | Tests mit erfundenen Namen |
 | `.github/workflows/aktualisieren.yml` | Bei jedem Push: testen, veröffentlichen |
 
 Quelle: https://www.dioezese-linz.at/neukirchen-enknach
 
-**Noch nie getestet:** der Live-Abruf der Pfarrseite und der Workflow auf GitHub. Das Auslesen lief bisher nur mit dem PDF für 6.12. bis 31.12.2026.
+**Getestet:** Live-Abruf vom Server und Veröffentlichung. Das Auslesen stimmt bei zwei echten Plänen: 6.12. bis 31.12.2026 und KW 49/2024 (aus dem Internet-Archiv).
 
 ## Regeln
 
@@ -59,13 +61,14 @@ Quelle: https://www.dioezese-linz.at/neukirchen-enknach
 
 ### 6. Nur falls GitHub von der Diözese geblockt wird
 Typisch: Schritt 2 klappt lokal, auf GitHub kommt Timeout oder 403.
-- [ ] Mir Bescheid geben und diese Wege vorschlagen:
+- [x] Mir Bescheid geben und diese Wege vorschlagen:
   1. Scraper täglich auf meinem Rechner laufen lassen, der `site/termine.js` pusht. Dann im Workflow den Schritt `python scraper.py` entfernen.
   2. Bei der Pfarre oder Diözese nach einer Freigabe fragen.
 
 **Eingetreten am 23.12.2026:** Lokal klappt der Abruf, auf GitHub kam zuerst 429 beim PDF, dann ein Timeout.
 Der Abruf ist deshalb aus dem Workflow entfernt, GitHub veröffentlicht nur noch. Online sind die Daten vom 23.12.
-**Offen:** Entscheidung zwischen Weg 1 und Weg 2. Bis dahin aktualisiert sich die Seite nicht von selbst.
+**Gelöst mit Weg 1:** Der Ubuntu-Server holt den Plan 2x täglich und pusht das Ergebnis (Ordner `server/`, Details im README).
+GitHub veröffentlicht nur noch und schickt eine E-Mail, wenn 26 Stunden lang keine Prüfung ankommt.
 
 ### 7. Abnahme
 - [x] Die öffentliche Adresse lädt, zeigt den richtigen nächsten Termin und unten „Zuletzt geprüft“ von heute
@@ -76,5 +79,5 @@ Der Abruf ist deshalb aus dem Workflow entfernt, GitHub veröffentlicht nur noch
 ## Danach
 
 - **Anfang Jänner 2027:** Sobald der nächste Wochenplan da ist, das Ergebnis einmal mit dem PDF vergleichen. Erst dann ist klar, dass der Scraper auch mit einem zweiten Plan zurechtkommt.
-- **Impressum:** Mich fragen, welche Angaben auf die Seite sollen. In Österreich kann für Websites eine Offenlegungspflicht gelten (§ 25 Mediengesetz).
+- **Impressum:** Steht unten auf der Seite, mit Quelle und Kontakt der Pfarre, vorerst ohne Betreiber. In Österreich kann für Websites eine Offenlegungspflicht gelten (§ 25 Mediengesetz).
 - **Ideen, nur auf Wunsch:** Kalender-Abo (.ics), eigene Domain, Fenster nach einem Foto der echten Kirche.
