@@ -4,18 +4,18 @@ Zeigt die Termine aus dem jeweils aktuellen Wochenplan-PDF der Pfarre als einfac
 
 ## So funktioniert es
 
-1. GitHub Actions startet 3x täglich `scraper.py`.
+1. `scraper.py` läuft auf einem eigenen Rechner, nicht auf GitHub: Der Server der Diözese lässt GitHub nicht zuverlässig durch (429, Timeout).
 2. Das Skript öffnet die Pfarrseite und sucht den Link „WOCHENPLAN …“. Die PDF-Adresse ändert sich mit jedem Plan, deshalb ist sie nirgends fest eingetragen.
-3. Es liest das PDF aus und schreibt `site/termine.js`.
-4. `site/index.html` zeigt die Daten an, gehostet auf GitHub Pages.
+3. Es liest das PDF aus und schreibt `site/termine.js` und `site/status.js`.
+4. Nach dem Push testet und veröffentlicht GitHub Actions den Ordner `site` auf GitHub Pages.
 
-Findet das Skript keinen Link oder zu wenige Termine, bricht es ab. Die letzte gute Version bleibt online und GitHub meldet den Fehler per E-Mail.
+Findet das Skript keinen Link oder zu wenige Termine, bricht es ab. Die letzte gute Version bleibt online, und nach 3 Tagen ohne Prüfung weist die Seite selbst darauf hin.
 
 ## Einrichten
 
 1. Neues GitHub-Repository anlegen (Branch `main`) und diesen Ordner hochladen, samt `.github`.
 2. Settings → Pages → Source: **GitHub Actions**.
-3. Actions → „Wochenplan aktualisieren“ → **Run workflow**.
+3. Actions → „Wochenplan veröffentlichen“ → **Run workflow**.
 
 ## Lokal testen
 

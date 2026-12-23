@@ -1,12 +1,12 @@
-name: Wochenplan aktualisieren
+# Kein Abruf der Pfarrseite von hier: Der Server der Diözese lässt GitHub nicht zuverlässig durch
+# (429, Timeout). Die Daten in site/ werden auf einem eigenen Rechner geholt und gepusht.
+name: Wochenplan veröffentlichen
 on:
-  schedule:
-    - cron: "17 4,10,16 * * *"   # 3x täglich (UTC)
   workflow_dispatch:
   push:
     branches: [main]
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 concurrency:
@@ -23,16 +23,6 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: python -m unittest discover tests
-      # Schlägt das fehl, bleibt die letzte gute Version online und GitHub schickt eine E-Mail
-      - run: python scraper.py
-      - name: Neuen Plan speichern
-        run: |
-          git add site/termine.js
-          git diff --cached --quiet && exit 0
-          git config user.name "Wochenplan-Bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Neuer Wochenplan"
-          git push
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
