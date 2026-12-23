@@ -16,18 +16,25 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.seite.outputs.page_url }}
+      url: ${{ steps.seite.outputs.page_url || steps.seite2.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 2 }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: python -m unittest discover tests
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with: { path: site }
+      # GitHub findet das eben hochgeladene Paket manchmal nicht sofort, deshalb ein zweiter Versuch
       - id: seite
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.seite.outcome == 'failure'
+        run: sleep 30
+      - id: seite2
+        if: steps.seite.outcome == 'failure'
+        uses: actions/deploy-pages@v5
       # Die Seite ist da schon online. Auffälligkeiten bei neuen Terminen melden (E-Mail von GitHub)
       - run: git diff --quiet HEAD~1 -- site/termine.js || python waechter.py warnungen
