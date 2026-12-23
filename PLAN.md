@@ -13,7 +13,7 @@ Eine öffentliche Seite unter `https://sqinoxx.github.io/neukirchen-wochenplan/`
 | `scraper.py` | Pfarrseite öffnen, neuestes PDF finden, auslesen, `site/termine.js` schreiben |
 | `site/index.html` | Fertige Seite mit Kirchenfenster je nach Kirchenjahr |
 | `tests/test_scraper.py` | Tests mit erfundenen Namen |
-| `.github/workflows/aktualisieren.yml` | 3x täglich: testen, auslesen, veröffentlichen |
+| `.github/workflows/aktualisieren.yml` | Bei jedem Push: testen, veröffentlichen |
 
 Quelle: https://www.dioezese-linz.at/neukirchen-enknach
 
@@ -45,17 +45,17 @@ Quelle: https://www.dioezese-linz.at/neukirchen-enknach
 - [x] Auf mein OK warten, denn danach wird alles öffentlich
 
 ### 4. Auf GitHub laden
-- [ ] `gh auth status` prüfen. Fehlt das Recht `workflow`: `gh auth refresh -s workflow`
-- [ ] `git init -b main`, prüfen was committet wird, committen
-- [ ] `gh repo create Sqinoxx/neukirchen-wochenplan --public --source=. --push`
+- [x] `gh auth status` prüfen. Fehlt das Recht `workflow`: `gh auth refresh -s workflow`
+- [x] `git init -b main`, prüfen was committet wird, committen
+- [x] `gh repo create Sqinoxx/neukirchen-wochenplan --public --source=. --push`
   (Gibt es das Repository schon: nur `remote` setzen und pushen, nichts überschreiben)
 
 ### 5. Website einschalten
-- [ ] Pages aktivieren: `gh api repos/Sqinoxx/neukirchen-wochenplan/pages -X POST -f build_type=workflow`
+- [x] Pages aktivieren: `gh api repos/Sqinoxx/neukirchen-wochenplan/pages -X POST -f build_type=workflow`
   (Klappt das nicht: Settings → Pages → Source → „GitHub Actions“)
-- [ ] `gh workflow run aktualisieren.yml`, dann mit `gh run watch` verfolgen.
+- [x] `gh workflow run aktualisieren.yml`, dann mit `gh run watch` verfolgen.
   Der erste Lauf direkt nach dem Push darf scheitern, weil Pages da noch aus war.
-- [ ] Bei Fehlern `gh run view --log-failed` lesen, beheben, neu starten
+- [x] Bei Fehlern `gh run view --log-failed` lesen, beheben, neu starten
 
 ### 6. Nur falls GitHub von der Diözese geblockt wird
 Typisch: Schritt 2 klappt lokal, auf GitHub kommt Timeout oder 403.
@@ -63,11 +63,15 @@ Typisch: Schritt 2 klappt lokal, auf GitHub kommt Timeout oder 403.
   1. Scraper täglich auf meinem Rechner laufen lassen, der `site/termine.js` pusht. Dann im Workflow den Schritt `python scraper.py` entfernen.
   2. Bei der Pfarre oder Diözese nach einer Freigabe fragen.
 
+**Eingetreten am 23.12.2026:** Lokal klappt der Abruf, auf GitHub kam zuerst 429 beim PDF, dann ein Timeout.
+Der Abruf ist deshalb aus dem Workflow entfernt, GitHub veröffentlicht nur noch. Online sind die Daten vom 23.12.
+**Offen:** Entscheidung zwischen Weg 1 und Weg 2. Bis dahin aktualisiert sich die Seite nicht von selbst.
+
 ### 7. Abnahme
-- [ ] Die öffentliche Adresse lädt, zeigt den richtigen nächsten Termin und unten „Zuletzt geprüft“ von heute
-- [ ] Am Handy (390 px) nichts abgeschnitten, hell und dunkel lesbar
-- [ ] Link zum Original-PDF funktioniert
-- [ ] Mir die Adresse nennen und sagen, was offen ist
+- [x] Die öffentliche Adresse lädt, zeigt den richtigen nächsten Termin und unten „Zuletzt geprüft“ von heute
+- [x] Am Handy (390 px) nichts abgeschnitten, hell und dunkel lesbar
+- [x] Link zum Original-PDF funktioniert
+- [x] Mir die Adresse nennen und sagen, was offen ist
 
 ## Danach
 
