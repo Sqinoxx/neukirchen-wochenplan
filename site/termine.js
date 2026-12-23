@@ -130,10 +130,10 @@ window.PLAN = {
    "termine": [
     {
      "zeit": "16:00",
-     "bis": "18:00",
      "titel": "Urwahl des neuen Pfarrgemeinderates",
-     "ort": "Musikschule",
-     "notizen": []
+     "notizen": [],
+     "bis": "18:00",
+     "ort": "Musikschule"
     }
    ]
   },
@@ -147,10 +147,10 @@ window.PLAN = {
    "termine": [
     {
      "zeit": "14:00",
-     "bis": "15:00",
      "titel": "Urwahl des neuen Pfarrgemeinderates",
-     "ort": "Pfarrkirche",
-     "notizen": []
+     "notizen": [],
+     "bis": "15:00",
+     "ort": "Pfarrkirche"
     },
     {
      "zeit": "15:00",
