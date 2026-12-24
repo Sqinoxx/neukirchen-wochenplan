@@ -39,7 +39,7 @@ Der Server pusht 2x täglich. Vor Änderungen am eigenen Rechner deshalb zuerst 
 
 ## Gut zu wissen
 
-- Messintentionen (Namen) werden weggelassen. Welche Zeilen erscheinen dürfen, steht in `ERLAUBT` in `scraper.py`.
+- Aus dem Plan wird nichts weggelassen: Messintentionen samt Namen stehen beim jeweiligen Termin und damit auch öffentlich im Repository. Suchmaschinen sind per `noindex` ausgeschlossen (gilt nur für die Website, nicht für das Repository).
 - Veranstaltungen in den Verlautbarungen mit Datum und Uhrzeit werden eigene Termine (`ereignisse()`).
 - Erscheint ein neuer Plan früher, bleiben die offenen Tage des alten Plans stehen.
 - Der Plan nennt kein Jahr. Es wird aus dem Erstelldatum des PDFs abgeleitet, der Wochentag dient als Kontrolle.

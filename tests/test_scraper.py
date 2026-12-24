@@ -43,21 +43,28 @@ class Test(unittest.TestCase):
         self.assertIn("2027-01-06", self.tag)
         self.assertEqual(self.plan["warnungen"], [])
 
-    def test_keine_namen(self):
-        text = json.dumps(self.plan, ensure_ascii=False)
-        for name in ("Muster", "Beispiel", "Tante", "Meinung"):
-            self.assertNotIn(name, text)
+    def test_keine_zeile_faellt_weg(self):
+        zeiten = lambda d: {x["zeit"]: x.get("intentionen") for x in self.tag[d]["termine"]}
+        self.assertEqual(zeiten("2026-12-08"),
+                         {"08:30": ["Eva Muster für †Max Muster", "Fam. Beispiel für Vater zur Messe"]})
+        self.assertEqual(zeiten("2026-12-11"), {"17:00": None, "18:00": ["Hans Muster für seine Tante"]})
+        self.assertEqual(zeiten("2026-12-17"), {"07:00": ["Eva Muster für †Nachbarn"]})
+        self.assertEqual(zeiten("2027-01-06"), {"08:30": ["Auf besondere Meinung aus Spenden vom Opferstock Messen"]})
 
-    def test_keine_namen_nach_rosenkranz_und_in_infos(self):
+    def test_namen_nach_rosenkranz_und_in_infos(self):
         zeilen = PLAN + ["ROSENKRANZ-Gebete in der Kirche:", "Montag 8 Uhr und Freitag 15 Uhr",
                          "FR 8.1. / Hl. Messe", "18.00 Eva Muster für †Max Muster", "Hans Beispiel für seine Tante",
                          "VERLAUTBARUNGEN", "Die Pfarrkanzlei ist geschlossen."]
         plan = s.lies([(12 if z.startswith("Montag") else 14, z) for z in zeilen] + [(30, "Wir beten für †Max Muster.")], STAND)
-        text = json.dumps(plan, ensure_ascii=False)
-        for name in ("Muster", "Beispiel", "Tante"):
-            self.assertNotIn(name, text)
-        self.assertEqual(plan["tage"][-1]["datum"], "2027-01-08")
-        self.assertEqual([i["titel"] for i in plan["infos"]], ["Rosenkranz", "Pfarrkanzlei"])
+        self.assertEqual(plan["tage"][-1]["termine"][0]["intentionen"],
+                         ["Eva Muster für †Max Muster", "Hans Beispiel für seine Tante"])
+        self.assertEqual([i["titel"] for i in plan["infos"]], ["Rosenkranz", "Pfarrkanzlei", ""])
+        self.assertIn("†Max Muster", plan["infos"][-1]["text"][0])
+        self.assertEqual(plan["warnungen"], [])
+
+    def test_text_hinter_der_beichtzeit(self):
+        x = self.lies("FR 8.1. / Hl. Messe", "Beichtgelegenheit ab 17 Uhr im Beichtzimmer", "18.00")[0]["2027-01-08"]
+        self.assertEqual(x["termine"][0]["notizen"], ["im Beichtzimmer"])
 
     def test_andere_namen_bleiben(self):
         zeilen = [(14, z) for z in PLAN + ["VERLAUTBARUNGEN"]]
@@ -74,9 +81,9 @@ class Test(unittest.TestCase):
                          {"titel": "Rosenkranz", "zeiten": [["Montag", "8:00 Uhr"], ["Freitag", "15:30 Uhr"]],
                           "text": ["In der Kirche"]})
         self.assertEqual(k("Unsere Krippe ist ab 24.Dezember geöffnet.", "Vielen Dank!"),
-                         {"titel": "Krippe", "zeiten": [], "text": ["Ab 24. Dezember geöffnet"]})
+                         {"titel": "Krippe", "zeiten": [], "text": ["Ab 24. Dezember geöffnet", "Vielen Dank!"]})
         self.assertEqual(k("Wer hilft beim Putzen?")["text"], ["Wer hilft beim Putzen?"])
-        self.assertIsNone(k("Vielen Dank für alles!"))
+        self.assertEqual(k("Vielen Dank für alles!")["text"], ["Vielen Dank für alles!"])
 
     def test_zu_viele_anfragen(self):
         def antwort(status, **kopf):
@@ -116,6 +123,38 @@ class Test(unittest.TestCase):
                 self.assertEqual([(x["zeit"], x["titel"]) for x in tage[datum]["termine"]], [("18:00", "Hl. Messe")])
                 self.assertEqual(plan["warnungen"], [])
 
+    def test_datum_ausgeschrieben_oder_mit_jahr(self):
+        for zeile in ["SA 9. Jänner / Hl. Messe", "Samstag, 9. Jan. / Hl. Messe", "SA 9.1.2027 / Hl. Messe",
+                      "SA, den 9.1. / Hl. Messe", "SA 09.01. / Hl. Messe"]:
+            with self.subTest(zeile):
+                tage, plan = self.lies(zeile, "18.00 Eva Muster für †Max")
+                self.assertEqual(tage["2027-01-09"]["fest"], "")
+                self.assertEqual(tage["2027-01-09"]["termine"][0]["titel"], "Hl. Messe")
+                self.assertEqual(plan["warnungen"], [])
+
+    def test_uhrzeit_in_der_datumszeile_und_mit_h(self):
+        for zeilen, titel in [(["SA 9.1. 18.00 Hl. Messe"], "Hl. Messe"), (["SA 9.1. / 18 Uhr Maiandacht"], "Maiandacht"),
+                              (["SA 9.1.", "18h Maiandacht"], "Maiandacht"), (["SA 9.1.", "18:00h Maiandacht"], "Maiandacht"),
+                              (["SA 9.1.", "um 18.00 Uhr Maiandacht"], "Maiandacht")]:
+            with self.subTest(zeilen):
+                tage, plan = self.lies(*zeilen)
+                self.assertEqual([(x["zeit"], x["titel"]) for x in tage["2027-01-09"]["termine"]], [("18:00", titel)])
+                self.assertEqual(plan["warnungen"], [])
+
+    def test_uhrzeit_im_text_der_datumszeile_bleibt_text(self):
+        x = self.lies("FR 8.1. / Hl. Messe / Anbetung bis 20.00 Uhr", "18.00")[0]["2027-01-08"]
+        self.assertEqual([t["zeit"] for t in x["termine"]], ["18:00"])
+
+    def test_umbrochene_intention(self):
+        x = self.lies("SA 9.1. / Hl. Messe", "18.00 Fam. Muster für Mama", "und Onkel zum Sterbetag")[0]["2027-01-09"]
+        self.assertEqual(x["termine"][0]["intentionen"], ["Fam. Muster für Mama und Onkel zum Sterbetag"])
+
+    def test_andere_ueberschrift_fuer_hinweise(self):
+        for ueberschrift in ["MITTEILUNGEN", "Ankündigungen:", "PFARRNACHRICHTEN"]:
+            with self.subTest(ueberschrift):
+                _, plan = self.lies(infos=[ueberschrift, "Die Pfarrkanzlei ist geschlossen."])
+                self.assertEqual([i["titel"] for i in plan["infos"]], ["Pfarrkanzlei"])
+
     def test_schreibweisen_der_zeit(self):
         for zeile, zeit, bis, titel in [
                 ("19:00 Uhr Maiandacht", "19:00", None, "Maiandacht"),
@@ -131,9 +170,10 @@ class Test(unittest.TestCase):
         self.assertEqual((x["termine"][0]["titel"], x["termine"][0]["notizen"]), ("Hl. Messe", ["Nach der Messe Anbetung"]))
 
     def test_unbekannte_zeile_mit_datum_warnt_ohne_inhalt(self):
-        plan = self.lies("Muster 9.1. irgendwas")[1]
+        tage, plan = self.lies("Muster 9.1. irgendwas")
         self.assertEqual(len(plan["warnungen"]), 1)
-        self.assertNotIn("Muster", json.dumps(plan, ensure_ascii=False))
+        self.assertNotIn("Muster", plan["warnungen"][0])      # Warnungen landen im Protokoll, ohne Namen
+        self.assertIn("Muster 9.1. irgendwas", json.dumps(plan["tage"], ensure_ascii=False))
 
     def test_veranstaltungen_in_verlautbarungen(self):
         for satz, datum, zeit, titel, ort in [
@@ -146,11 +186,14 @@ class Test(unittest.TestCase):
                 x = tage[datum]["termine"][0]
                 self.assertEqual((x["zeit"], x["titel"], x.get("ort")), (zeit, titel, ort))
 
-    def test_fristen_und_verstorbene_sind_keine_termine(self):
-        tage, plan = self.lies(infos=["Anmeldung bis 15. Jänner 12 Uhr in der Pfarrkanzlei.",
-                                      "Begräbnis von †Max Muster am 16. Jänner um 14 Uhr."])
+    def test_fristen_sind_keine_termine(self):
+        tage, _ = self.lies(infos=["Anmeldung bis 15. Jänner 12 Uhr in der Pfarrkanzlei."])
         self.assertEqual(sorted(tage), ["2027-01-01", "2027-01-03"])
-        self.assertNotIn("Muster", json.dumps(plan, ensure_ascii=False))
+
+    def test_begraebnis_wird_termin(self):
+        satz = "Begräbnis von †Max Muster am 16. Jänner um 14 Uhr."
+        x = self.lies(infos=[satz])[0]["2027-01-16"]["termine"][0]
+        self.assertEqual((x["zeit"], x["notizen"]), ("14:00", [satz]))
 
     def test_neuer_plan_erscheint_frueher(self):
         plan = {"von": "2027-01-01", "tage": [{"datum": "2027-01-01"}]}

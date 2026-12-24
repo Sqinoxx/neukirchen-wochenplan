@@ -23,7 +23,7 @@ Quelle: https://www.dioezese-linz.at/neukirchen-enknach
 
 ## Regeln
 
-- Namen aus Messintentionen (Spender, Verstorbene) dürfen nie in `site/`, in Tests oder in Commits landen. Keine PDFs committen.
+- Seit 24.12.2026 auf Wunsch: Die Seite zeigt den Plan vollständig, auch Messintentionen mit Namen. In Tests weiterhin nur erfundene Namen. Keine PDFs committen.
 - Die Seite bleibt als inoffiziell gekennzeichnet und verlinkt auf das Original-PDF.
 - Das Design nicht ohne Rückfrage ändern.
 - Höchstens 3 Abrufe am Tag im Betrieb. Sperrt die Diözese den Zugriff, nicht umgehen (keine Proxys, kein vorgetäuschter Browser), sondern Schritt 6 nehmen.

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Die Seite zeigt Namen aus Messintentionen: Suchmaschinen sollen sie nicht aufnehmen -->
+<meta name="robots" content="noindex">
 <title>Gottesdienste Neukirchen</title>
 <meta name="description" content="Gottesdienste und Termine der Pfarre Neukirchen an der Enknach aus dem aktuellen Wochenplan. Inoffizielle Übersicht.">
 <meta property="og:type" content="website">
@@ -58,6 +60,7 @@ li{display:grid;grid-template-columns:var(--uhr) minmax(0,1fr);column-gap:16px}
 .zeit,.titel,.tagnotiz,.kein{font-weight:700;line-height:1.3}
 .achtung{display:block;color:var(--ton);font-size:17px}
 .notiz{color:var(--leise);line-height:1.35}
+.intentionen{margin-top:6px;padding-left:10px;border-left:2px solid var(--linie);color:var(--leise);font-size:17px;line-height:1.35}
 
 /* Alle weiteren Tage und Hinweise im selben Raster */
 section{margin-top:clamp(40px,6vw,60px)}
@@ -180,7 +183,8 @@ const fest=s=>s.replaceAll(' · ',', ');
 const zeit=x=>(x.ab?'ab ':'')+x.zeit.replace(/^0/,'')+(x.bis?'–'+x.bis.replace(/^0/,''):'')+' Uhr';
 // Uhrzeiten, die der Wochenplan mit "!" hervorhebt
 const termin=x=>`<li><div class="zeit">${esc(zeit(x))}${x.achtung?'<span class="achtung">Zeit beachten!</span>':''}</div><div><div class="titel">${esc(x.titel)}</div>${
-  [x.ort,...x.notizen].filter(Boolean).map(n=>`<div class="notiz">${esc(n.replaceAll(' - ',' – '))}</div>`).join('')}</div></li>`;
+  [x.ort,...x.notizen].filter(Boolean).map(n=>`<div class="notiz">${esc(n.replaceAll(' - ',' – '))}</div>`).join('')}${
+  x.intentionen?`<div class="intentionen">${x.intentionen.map(n=>`<p>${esc(n)}</p>`).join('')}</div>`:''}</div></li>`;
 const inhalt=t=>(t.kein?'<p class="kein">Kein Gottesdienst in Neukirchen</p>':'')+
   (t.termine.length?`<ul>${t.termine.map(termin).join('')}</ul>`:'')+
   t.notizen.map(n=>`<p class="tagnotiz">${esc(n)}</p>`).join('');

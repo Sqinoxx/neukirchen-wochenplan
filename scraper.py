@@ -5,8 +5,8 @@ schreibt die Termine nach site/termine.js.
   python scraper.py             Live: Pfarrseite -> neuestes PDF -> termine.js
   python scraper.py plan.pdf    Lokales PDF auslesen (zum Testen)
 
-Messintentionen (Namen von Spendern und Verstorbenen) werden NICHT
-übernommen: Unter einer Uhrzeit landet nur, was in ERLAUBT steht.
+Es wird nichts weggelassen. Was unter einer Uhrzeit weder Gottesdienst noch
+Hinweis ist (vor allem Messintentionen), steht beim Termin in "intentionen".
 """
 import datetime as dt
 import io
@@ -30,6 +30,8 @@ MONATE = {m: i for i, ms in enumerate(
     ["jänner januar", "februar feber", "märz", "april", "mai", "juni", "juli",
      "august", "september", "oktober", "november", "dezember"], 1) for m in ms.split()}
 MON = "|".join(MONATE)
+MON_KURZ = "jän|jan|feb|mär|apr|jun|jul|aug|sept|sep|okt|nov|dez"
+R_MONATSNAME = re.compile(rf"\b(\d{{1,2}})\.\s*({MON}|{MON_KURZ})(?![a-zäöü])\.?", re.I)
 
 # "DI 8.12./ ..." | "Sonntag 27.12. / ..." | "3. ADVENTSONNTAG (Gaudete) - 13.12. /..." |
 # "Palmsonntag 21.3. / ..." | "CHRISTI HIMMELFAHRT - DO 6.5. / ..."
@@ -39,10 +41,13 @@ R_KOPF = re.compile(
     rf"^(?:(?P<tag>(?i:{KUERZEL}|{WTAG})\b\.?,?)"
     rf"|(?!KEIN)(?P<fest>.*?{WTAG.upper()}.*?\s*[-–]|(?:\d{{1,2}}\.\s*)?\w*{WTAG}\b[^†\d]*?"
     r"|(?:\d{1,2}\.\s+)?[A-ZÄÖÜ][A-ZÄÖÜ .,()–-]{3,}?))\s*"
-    r"(?P<t>\d{1,2})\.\s?(?P<m>\d{1,2})\.(?P<rest>.*)$")
-R_ZEIT = re.compile(r"^(?P<h>\d{1,2})(?:[.:](?P<m>[0-5]\d)(?![\d.])|(?=\s*!*\s*Uhr\b))"
+    r"(?:(?i:de[nr])\s+)?(?P<t>\d{1,2})\.\s?(?P<m>\d{1,2})\.(?:\s?20\d\d(?![.:]?\d))?(?P<rest>.*)$")
+R_ZEIT = re.compile(r"^(?:um\s+)?(?P<h>\d{1,2})(?:[.:](?P<m>[0-5]\d)(?![\d.])|(?=\s*!*\s*(?:Uhr|h)\b))"
                     r"(?:\s*(?:Uhr\s*)?(?:bis|[-–])\s*(?P<bh>\d{1,2})(?:[.:](?P<bm>[0-5]\d))?(?=\s*!*\s*Uhr\b))?"
-                    r"\s*(?P<a>!*)\s*(?:Uhr\b)?\s*(?P<rest>.*)$")
+                    r"\s*(?P<a>!*)\s*(?:(?:Uhr|h)\b)?\s*(?P<rest>.*)$")
+# Uhrzeit schon in der Zeile mit dem Datum: "FR 8.1. 18.00 Hl. Messe" oder ".../ 18 Uhr Andacht"
+R_ZEIT_IM_KOPF = re.compile(r"(?:^\s*[/,–-]?|/)\s*(?P<zeit>(?:um\s+)?\d{1,2}(?:[.:][0-5]\d(?![\d.])|\s?(?=(?:Uhr|h)\b)).*)$")
+R_HINWEISE = re.compile(r"^(?:VERLAUTBARUNG|MITTEILUNG|ANKÜNDIGUNG|PFARRNACHRICHT)(?:EN)?\s*:?$", re.I)
 R_BEICHTE = re.compile(r"^(Beicht\w*)\s+(ab|um)\s+(\d{1,2})(?:[.:](\d{2}))?\s*Uhr", re.I)
 R_KEIN = re.compile(r"\bKEINE?\s+(?:Gottesdienst|Messe|Hl\. Messe|Wortgottes).*$", re.I)
 DIENST = re.compile(r"Messe|gottesfeier|Gottesdienst|Andacht|Mette|Vesper|Rorate|Rosenkranz|"
@@ -170,7 +175,7 @@ def datum(tag, monat, stand):
 
 
 def oeffentlich(text):
-    """Darf diese Zeile erscheinen? Messintentionen nie."""
+    """Titel oder Hinweis (True) oder Messintention (False)?"""
     return bool(text) and not INTENTION.search(text) and bool(
         ERLAUBT.search(text) or EREIGNIS.search(text) and " für " not in text)
 
@@ -189,6 +194,14 @@ def schoen(text):
     return re.sub(r"\s*!!+", "", text).strip(" /-–")
 
 
+def kopf(text):
+    """Erkennt eine Zeile, die einen neuen Tag beginnt, auch mit "9. Jänner" statt "9.1."."""
+    def zahl(m):
+        monat = next(v for k, v in MONATE.items() if k.startswith(m[2].lower()[:3]))
+        return f"{m[1]}.{monat}."
+    return R_KOPF.match(R_MONATSNAME.sub(zahl, text, count=1))
+
+
 def lies(zeilen, stand):
     tage, regel, infos = [], [], []
     tag = dienst = None
@@ -196,7 +209,7 @@ def lies(zeilen, stand):
     warnung = []
 
     for abstand, text in zeilen:
-        if re.match(r"^VERLAUTBARUNG", text, re.I):
+        if R_HINWEISE.match(text) or re.match(r"^VERLAUTBARUNG", text, re.I):
             teil = "infos"
             continue
         if teil == "infos":
@@ -204,7 +217,7 @@ def lies(zeilen, stand):
             continue
         if re.match(r"^(ROSENKRANZ|Am Herz-Jesu)", text, re.I):
             teil = "regel"
-        elif teil == "regel" and R_KOPF.match(text):    # nach dem Kasten kommen noch Messen
+        elif teil == "regel" and kopf(text):            # nach dem Kasten kommen noch Messen
             teil = "tage"
         if teil == "regel":
             if regel and abstand < 20 and regel[-1].endswith(":"):
@@ -213,7 +226,7 @@ def lies(zeilen, stand):
                 regel.append(text)
             continue
 
-        k = R_KOPF.match(text)
+        k = kopf(text)
         if k and not INTENTION.search(k["fest"] or ""):
             d = datum(int(k["t"]), int(k["m"]), stand)
             fest = re.sub(r"[\s–-]+$", "", k["fest"] or "")
@@ -227,15 +240,19 @@ def lies(zeilen, stand):
                    "kein": False, "notizen": [], "termine": []}
             tage.append(tag)
             dienst = None
-            continue
+            im_kopf = R_ZEIT_IM_KOPF.search(tag["kopf"])
+            if not im_kopf:
+                continue
+            text, tag["kopf"] = im_kopf["zeit"], tag["kopf"][:im_kopf.start()]
         if tag is None:
             continue
 
         z = R_ZEIT.match(text)
         b = R_BEICHTE.match(text)
         if b:
+            dahinter = text[b.end():].strip(" !.,;/-–")
             tag["termine"].append({"zeit": f"{int(b[3]):02d}:{b[4] or '00'}", "ab": b[2].lower() == "ab",
-                                   "titel": b[1], "notizen": []})
+                                   "titel": b[1], "notizen": [dahinter] if dahinter else []})
         elif z and int(z["h"]) < 24:
             dienst = {"zeit": f"{int(z['h']):02d}:{z['m'] or '00'}",
                       "titel": schoen(z["rest"]) if oeffentlich(z["rest"]) else "", "notizen": []}
@@ -243,6 +260,8 @@ def lies(zeilen, stand):
                 dienst["bis"] = f"{int(z['bh']):02d}:{z['bm'] or '00'}"
             if z["a"]:
                 dienst["achtung"] = True
+            if z["rest"] and not dienst["titel"]:
+                dienst["intentionen"] = [z["rest"]]
             tag["termine"].append(dienst)
         elif dienst is None and text[0].islower():      # Überschrift geht in der nächsten Zeile weiter
             tag["kopf"] += " " + text
@@ -250,17 +269,23 @@ def lies(zeilen, stand):
             tag["notizen"].append(re.sub(r"^KEIN(E?)\b", lambda m: "Kein" + m[1].lower(), text))
         elif oeffentlich(text):
             (dienst or tag)["notizen"].append(schoen(text))
-        elif re.match(r"^\W*(?:[A-ZÄÖÜ]\w*\.?,?\s*)?\d{1,2}\.\s?\d{1,2}\.(?!\d)", text):
-            warnung.append(f"Zeile mit Datum nach dem {tag['datum']} nicht als Tag erkannt")
-        # alles andere ist eine Messintention und wird weggelassen
+        else:
+            if re.match(r"^\W*(?:[A-ZÄÖÜ]\w*\.?,?\s*)?\d{1,2}\.\s?\d{1,2}\.(?!\d)", text):
+                warnung.append(f"Zeile mit Datum nach dem {tag['datum']} nicht als Tag erkannt")
+            if dienst and dienst.get("intentionen") and text[0].islower():     # umbrochene Zeile
+                dienst["intentionen"][-1] += " " + text
+            elif dienst:
+                dienst.setdefault("intentionen", []).append(text)
+            else:
+                tag["notizen"].append(text)
 
     for t in tage:
-        kopf = t.pop("kopf")
-        if R_KEIN.search(kopf):
+        ueberschrift = t.pop("kopf")
+        if R_KEIN.search(ueberschrift):
             t["kein"] = True
-            kopf = R_KEIN.sub("", kopf)
+            ueberschrift = R_KEIN.sub("", ueberschrift)
         titel, feste, notizen = "", [t["fest"]] if t["fest"] else [], []
-        for stueck in filter(None, (schoen(s) for s in kopf.split("/"))):
+        for stueck in filter(None, (schoen(s) for s in ueberschrift.split("/"))):
             if "Gestaltung" in stueck or re.match(r"(?:nach|vor) (?:der|dem)\b|anschl", stueck, re.I):
                 notizen.append(stueck[0].upper() + stueck[1:])
             elif DIENST.search(stueck) and not titel:
@@ -283,18 +308,14 @@ def lies(zeilen, stand):
                 warnung.append(f"{t['datum']}: „{titel}“ ohne Uhrzeit")
                 t["notizen"].insert(0, f"{titel} (Uhrzeit fehlt im Plan)")
 
-    # Sicherheitsnetz: Hinweise mit Verstorbenen (†) nie veröffentlichen, andere Namen dürfen bleiben
     bloecke = [{"titel": "", "text": [r]} for r in regel] + lies_infos(infos, stand, tage)
-    sauber = [b for b in bloecke if not any(re.search(r"†|\bfür verst", z) for z in [b["titel"], *b["text"]])]
-    if len(sauber) < len(bloecke):
-        warnung.append(f"{len(bloecke) - len(sauber)} Hinweis(e) weggelassen, weil Verstorbene darin genannt sind")
     tage.sort(key=lambda t: t["datum"])
     for t in tage:
         t["termine"].sort(key=lambda x: x["zeit"])
     if len(tage) < 2 or not any(t["termine"] for t in tage):
         raise PlanFehler("Zu wenige Termine erkannt – hat sich das Layout geändert?")
     return {"von": tage[0]["datum"], "bis": tage[-1]["datum"], "tage": tage,
-            "infos": [k for b in sauber if (k := kurz(b))], "warnungen": warnung}
+            "infos": [k for b in bloecke if (k := kurz(b))], "warnungen": warnung}
 
 
 R_DATUM = re.compile(rf"(?P<bis>\bbis (?:\w+,? )?(?:zum )?)?\b(?P<t>\d{{1,2}})\.\s?(?:(?P<mon>{MON})\b|(?P<m>\d{{1,2}})\.)(?:\s?\d{{4}}\b)?", re.I)
@@ -363,8 +384,6 @@ def lies_infos(zeilen, stand, tage):
         ende = None
         # Datum mit Uhrzeit in einem Satz -> eigener Termin in der Liste
         for satz in block["text"]:
-            if re.search(r"†|\bfür verst", satz):
-                continue
             for d, eintrag in ereignisse(satz, block["titel"], stand):
                 ende = max(ende or d, d)
                 ziel = next((t for t in tage if t["datum"] == d.isoformat()), None)
@@ -388,21 +407,17 @@ def lies_infos(zeilen, stand, tage):
     return bloecke
 
 
-# Höflichkeitssätze ohne Datum oder Uhrzeit fallen weg, der volle Text steht im PDF
-FLOSKEL = re.compile(r"^(?:(?:Vielen|Herzlichen) Dank|Wir (?:freuen|bedanken) uns|Alle weiteren Informationen)[^\d]*$")
 TAG = r"(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)"
 
 
 def kurz(block):
-    """Macht aus ganzen Sätzen einen Eintrag: Überschrift, Zeiten, knapper Text.
+    """Macht aus ganzen Sätzen einen Eintrag: Überschrift, Zeiten, Text.
     Was in kein Muster passt, bleibt wörtlich stehen."""
     titel, zeiten, texte = block["titel"], [], []
     for t in block["text"]:
         t = re.sub(r"(\d)\.(?=[A-ZÄÖÜ][a-zä])", r"\1. ", t)
         t = re.sub(r"\b(MO|DI|MI|DO|FR|SA|SO)\b", lambda m: m[1].capitalize(), t)
         t = re.sub(r'"([^"]+)"', r"„\1“", t)
-        if FLOSKEL.match(t) or re.search(r"\bvon \d.* bis \d.* Uhr\b.*\bstatt\.$", t) and block.get("bis"):
-            continue                                    # Termin steht schon in der Liste
         # "ROSENKRANZ-Gebete in der Kirche: Montag 8 Uhr und Freitag 15 Uhr"
         paare = re.findall(rf"({TAG})s? (?:um )?(\d{{1,2}})(?:[.:](\d\d))? Uhr", t)
         m = re.match(r"^([\w-]+?)(?:-Gebete?)?\b([^:]*):", t)
