@@ -22,7 +22,8 @@
 <style>
 @font-face{font-family:Geist;src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
 /* Immer hell. --wand ist die eine Farbe der Seite, sie wechselt mit dem Kirchenjahr, --ton ist dieselbe Farbe für Text */
-:root{color-scheme:light;--ink:#1c2733;--leise:#566371;--wand:#d3e4f6;--ton:#1f5c9e}
+:root{color-scheme:light;--ink:#1c2733;--leise:#566371;--wand:#d3e4f6;--ton:#1f5c9e;
+  --hauch:color-mix(in srgb,var(--wand) 38%,#fff);--linie:color-mix(in srgb,var(--wand) 88%,var(--ton))}
 :root[data-zeit=advent],:root[data-zeit=fasten]{--wand:#e3daf4;--ton:#6a45a8}
 :root[data-zeit=ostern]{--wand:#fae7ae;--ton:#7d5a00}
 :root[data-zeit=rot]{--wand:#fad8d2;--ton:#b03030}
@@ -55,40 +56,53 @@ button.platz{cursor:pointer}button.platz:hover svg{fill:#fffc}
 button.platz[aria-pressed=true]{color:var(--ton)}button.platz[aria-pressed=true] svg{height:100%;fill:#fff;stroke:none;border:0}
 button.platz[aria-pressed=true] .uhr{font-weight:600}
 
-/* Links der gewählte Tag, rechts alle anderen */
-#tage{display:grid;gap:52px clamp(40px,7vw,96px);padding-top:clamp(28px,4vw,48px)}
+/* Links der gewählte Tag, rechts alle anderen, nach Wochen */
+#tage{display:grid;gap:48px clamp(28px,4.5vw,56px);padding-block:clamp(28px,4vw,48px) clamp(48px,7vw,80px)}
 #tag h2{font-size:clamp(27px,3.6vw,38px);letter-spacing:-.025em}
 #tag .fest{font-size:20px;margin-top:4px}
-#tag li,#tag .kein,#tag .tagnotiz{margin-top:26px}
+#tag ul{margin-top:22px}
+#tag li,#tag .tagnotiz{padding-block:18px;border-top:2px solid var(--linie)}
+#tag .kein{margin-top:22px}
 #tag .zeit{font-size:clamp(25px,3vw,31px);font-weight:600;letter-spacing:-.02em;line-height:1.2;color:var(--ton)}
 #tag .titel{font-size:21px;font-weight:600;line-height:1.3;margin-top:2px}
 .tagnotiz,#tag .kein{font-size:19px;font-weight:600}
 .achtung{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:99px;background:var(--wand);color:var(--ink);font-size:15px;font-weight:500;letter-spacing:0;vertical-align:middle}
 .fest,.notiz{color:var(--leise)}.notiz{line-height:1.4;margin-top:2px}
-/* Messintentionen: vollständig, aber leiser als der Termin */
-.intentionen{margin-top:6px;color:var(--leise);font-size:16px;line-height:1.4}.intentionen p+p{margin-top:3px}
+/* Messintentionen: beschriftet und abgesetzt, damit sie nicht mit dem Termin verschwimmen */
+.intentionen{margin-top:10px;padding-left:12px;border-left:3px solid var(--wand);color:var(--leise);font-size:16px;line-height:1.4}
+.intentionen p+p{margin-top:4px}.intentionen b{font-weight:600;color:var(--ink)}
 .wege a{display:block;padding-block:10px;font-weight:600}#tag>p{margin-top:10px}
 
-#weitere h2,#hinweise h2{font-size:24px;letter-spacing:-.02em;margin-bottom:20px}#hinweise{margin-bottom:-30px}
-.zeile+.zeile{margin-top:26px}
-.zeile h3{font-size:18px}.zeile .fest{font-size:17px;line-height:1.35}
-.zeile li{display:grid;grid-template-columns:122px minmax(0,1fr);gap:0 14px;margin-top:6px;line-height:1.4}.zeile .titel{font-weight:500}
-.zeile .zeit{font-weight:600;color:var(--ton);font-variant-numeric:tabular-nums}
-.zeile .achtung{margin:3px 0;padding:2px 8px;font-size:13px}
-.zeile .notiz{font-size:17px}.zeile .kein,.zeile .tagnotiz{font-size:18px;margin-top:4px}.zeile .kein{color:var(--leise)}
-#alt{margin-top:26px}#vorbei{padding-top:8px}
+/* Überschriftenleiste je Woche, darunter je Tag ein kleines Fenster mit dem Datum */
+.woche h2,#alt summary{padding:9px 14px;border-radius:8px;background:var(--wand);font-size:21px;font-weight:600;line-height:1.3;letter-spacing:-.015em}
+.woche+.woche{margin-top:30px}
+.zeile{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;padding-block:20px}
+.zeile+.zeile{border-top:2px solid var(--linie)}
+.datum{position:relative;align-self:start;padding:23px 0 9px;text-align:center;line-height:1.1;color:var(--ton)}
+.datum svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--wand)}
+.datum span{position:relative;display:block;font-size:14px}.datum .nr{font-size:25px;font-weight:600;letter-spacing:-.03em}
+.zeile.aus .datum{color:var(--leise)}.zeile.aus .datum svg{fill:none;stroke:var(--linie);stroke-width:2;border-bottom:2px solid var(--linie)}
+.zeile h3{font-size:21px;letter-spacing:-.01em}.zeile .fest{font-size:17px;line-height:1.35;margin-top:1px}
+.zeile li{margin-top:9px;line-height:1.4}.zeile li+li{margin-top:16px}
+.zeile .zeit{font-weight:600;color:var(--ton);font-variant-numeric:tabular-nums}.zeile .titel{font-weight:600}
+.zeile .achtung{margin:0 0 0 8px;padding:2px 8px;font-size:14px}
+.zeile .notiz{font-size:17px}.zeile .kein,.zeile .tagnotiz{font-size:18px;margin-top:9px}.zeile .kein{color:var(--leise)}
+#alt{margin-top:22px}#alt summary{background:var(--hauch);font-size:18px;letter-spacing:0}
 
-#hinweise{margin-top:clamp(56px,8vw,88px)}
-#infos{columns:2 300px;column-gap:clamp(40px,7vw,96px)}.info{break-inside:avoid;padding-bottom:30px}.info p+p{margin-top:5px}
-.info h3{font-size:18px;margin-bottom:4px}.info p{line-height:1.45;color:var(--leise);text-wrap:pretty}
+/* Hinweise auf eigener Fläche, der Fuß schließt mit der Wandfarbe ab */
+#hinweise{background:var(--hauch);padding-block:clamp(36px,5vw,60px) clamp(28px,4vw,44px)}
+#hinweise h2{font-size:clamp(26px,3vw,32px);letter-spacing:-.025em;margin-bottom:22px}
+#infos{columns:2 300px;column-gap:clamp(28px,4.5vw,56px)}
+.info{break-inside:avoid;border-top:2px solid var(--linie);padding-block:14px 24px}.info p+p{margin-top:5px}
+.info h3{font-size:20px;letter-spacing:-.01em;margin-bottom:4px}.info p{line-height:1.45;color:var(--leise);text-wrap:pretty}
 .info dl{display:grid;grid-template-columns:max-content 1fr;gap:0 18px}.info dd{font-weight:600;color:var(--ton)}
 
-footer{margin-top:clamp(56px,8vw,88px);padding-block:32px 44px;background:color-mix(in srgb,var(--wand) 38%,#fff);font-size:16px;color:var(--leise)}
+footer{padding-block:32px 44px;background:var(--wand);font-size:16px;color:color-mix(in srgb,var(--leise) 75%,var(--ink))}
 footer p+p{margin-top:8px}#impressum{margin-top:12px}#impressum summary,footer b{color:var(--ink)}
 #pdf{display:inline-block;padding-block:8px;font-weight:600;font-size:18px}
 
 @media(min-width:820px){#tage:has(#weitere:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  #tag{position:sticky;top:28px;align-self:start}.zeile li{grid-template-columns:156px minmax(0,1fr)}}
+  #tag{position:sticky;top:28px;align-self:start}#weitere{border-left:2px solid var(--linie);padding-left:clamp(28px,4.5vw,56px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -99,14 +113,14 @@ footer p+p{margin-top:8px}#impressum{margin-top:12px}#impressum summary,footer b
   <div id="woche" role="group" aria-label="Tag wählen"></div>
 </div></header>
 
-<main class="band"><div class="innen">
-  <div id="tage">
+<main>
+  <div class="band"><div id="tage" class="innen">
     <section id="tag" aria-live="polite"><h2>Termine werden geladen</h2></section>
-    <section id="weitere" hidden><h2>Weitere Termine</h2><div id="liste"></div>
-      <details id="alt" hidden><summary>Vergangene Termine</summary><div id="vorbei"></div></details></section>
-  </div>
-  <section id="hinweise" hidden><h2>Gut zu wissen</h2><div id="infos"></div></section>
-</div></main>
+    <div id="weitere" hidden><div id="liste"></div>
+      <details id="alt" hidden><summary>Vergangene Termine</summary><div id="vorbei"></div></details></div>
+  </div></div>
+  <section id="hinweise" class="band" hidden><div class="innen"><h2>Gut zu wissen</h2><div id="infos"></div></div></section>
+</main>
 <footer class="band"><div class="innen">
   <p><a id="pdf" href="https://www.dioezese-linz.at/neukirchen-enknach">Original-Wochenplan mit Messintentionen (PDF)</a></p>
   <p id="stand"></p>
@@ -150,12 +164,14 @@ const zeit=x=>(x.ab?'ab ':'')+x.zeit.replace(/^0/,'')+(x.bis?'–'+x.bis.replace
 // Uhrzeiten, die der Wochenplan mit "!" hervorhebt
 const termin=x=>`<li><div class="zeit">${esc(zeit(x))}${x.achtung?'<span class="achtung">Zeit beachten!</span>':''}</div><div><div class="titel">${esc(x.titel)}</div>${
   [x.ort,...x.notizen].filter(Boolean).map(n=>`<div class="notiz">${esc(n.replaceAll(' - ',' – '))}</div>`).join('')}${
-  x.intentionen?`<div class="intentionen">${x.intentionen.map(n=>`<p>${esc(n)}</p>`).join('')}</div>`:''}</div></li>`;
+  x.intentionen?`<div class="intentionen"><b>${x.intentionen.length>1?'Messintentionen':'Messintention'}</b>${x.intentionen.map(n=>`<p>${esc(n)}</p>`).join('')}</div>`:''}</div></li>`;
 const inhalt=t=>(t.kein?'<p class="kein">Kein Gottesdienst in Neukirchen</p>':'')+
   (t.termine.length?`<ul>${t.termine.map(termin).join('')}</ul>`:'')+
   t.notizen.map(n=>`<p class="tagnotiz">${esc(n)}</p>`).join('');
 const datum=s=>`${f(s,{day:'numeric'})}. ${f(s,{month:'long'})}`;
-const zeile=t=>`<article class="zeile"><h3>${f(t.datum,{weekday:'long'})}, ${datum(t.datum)}</h3>${t.fest?`<p class="fest">${esc(fest(t.fest))}</p>`:''}${inhalt(t)}</article>`;
+const zeile=t=>`<article class="zeile${t.termine.length?'':' aus'}"><div class="datum" aria-hidden="true">${BOGEN}<span class="nr">${+t.datum.slice(8)}</span><span>${f(t.datum,{month:'short'})}</span></div>
+  <div><h3 aria-label="${f(t.datum,{weekday:'long'})}, ${datum(t.datum)}">${f(t.datum,{weekday:'long'})}</h3>${t.fest?`<p class="fest">${esc(fest(t.fest))}</p>`:''}${inhalt(t)}</div></article>`;
+const montag=s=>plus(s,-((D(s).getUTCDay()+6)%7));
 
 // ---- Die Woche als Fensterreihe: ein Fenster je Tag mit Terminen, leerer Rahmen bei "kein Gottesdienst" ----
 const BOGEN='<svg viewBox="0 0 100 1000" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M1 999V87A99 99 0 0 1 50 1A99 99 0 0 1 99 87V999Z"/></svg>';
@@ -197,7 +213,11 @@ function zeige(p,st){
     $('tag').innerHTML=`<h2>${nah||wt}, ${datum(t.datum)}</h2>${unter?`<p class="fest">${esc(unter)}</p>`:''}${inhalt(t)}`;
   }else $('tag').innerHTML='<h2>Der neue Wochenplan ist noch nicht da</h2><p>Im letzten Plan stehen keine weiteren Termine.</p>'+wege;
   $('woche').hidden=!n;
-  $('liste').innerHTML=kommt.filter(x=>x!==t).map(zeile).join('')||(n?'<p>Danach stehen keine weiteren Termine im Plan.</p>':'');
+  const wochen=new Map();
+  for(const x of kommt)if(x!==t){const m=montag(x.datum);wochen.set(m,[...(wochen.get(m)||[]),x])}
+  const name=m=>m===montag(heute)?'Diese Woche':m===plus(montag(heute),7)?'Nächste Woche':`Woche ab ${datum(m)}`;
+  $('liste').innerHTML=[...wochen].map(([m,ts])=>`<section class="woche"><h2>${name(m)}</h2>${ts.map(zeile).join('')}</section>`).join('')
+    ||(n?'<p>Danach stehen keine weiteren Termine im Plan.</p>':'');
   $('weitere').hidden=!n&&!alt.length;
   $('vorbei').innerHTML=alt.reverse().map(zeile).join('');$('alt').hidden=!alt.length;
   const infos=p.infos.filter(i=>!i.bis||i.bis>=heute);
