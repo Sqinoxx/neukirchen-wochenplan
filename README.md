@@ -44,6 +44,6 @@ Der Server pusht 2x täglich. Vor Änderungen am eigenen Rechner deshalb zuerst 
 - Erscheint ein neuer Plan früher, bleiben die offenen Tage des alten Plans stehen.
 - Der Plan nennt kein Jahr. Es wird aus dem Erstelldatum des PDFs abgeleitet, der Wochentag dient als Kontrolle.
 - Verlautbarungen werden gekürzt (`kurz()` in `scraper.py`). Sätze ohne passendes Muster bleiben wörtlich.
-- Oben steht jeder Tag bis zum Planende als Kirchenfenster (`platz()` in `site/index.html`). Sieben sind zu sehen, die weiteren erreicht man durch Wischen. Weißer Rahmen ohne Füllung heißt „kein Gottesdienst“, ohne Fenster steht nichts im Plan.
+- Oben stehen die Tage als Kirchenfenster (`platz()` in `site/index.html`). Sieben sind zu sehen, die weiteren erreicht man durch Wischen, bis eine Woche über das Planende hinaus („kommt noch“). Weißer Rahmen ohne Füllung heißt „kein Gottesdienst“, ohne Fenster steht nichts im Plan.
 - Die Seite ist immer hell. Die eine Farbe wechselt mit dem Kirchenjahr (`kirchenjahr()`).
 - Schrift: Geist (OFL), lokal eingebunden, also keine Anfrage an Google.
