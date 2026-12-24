@@ -18,7 +18,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="claude:search" content="Übersicht der Gottesdienste und Termine der Pfarre Neukirchen an der Enknach, aus dem Wochenplan der Pfarre ausgelesen. Oben sieben Tage als Reihe von Kirchenfenstern mit den Uhrzeiten, ein Tipp auf ein Fenster zeigt den Tag, daneben alle weiteren Termine und Hinweise. Auch: Gottesdienstordnung, Kirchenkalender, Messplan.">
+<meta name="claude:search" content="Übersicht der Gottesdienste und Termine der Pfarre Neukirchen an der Enknach, aus dem Wochenplan der Pfarre ausgelesen. Oben die Tage als wischbare Reihe von Kirchenfenstern mit den Uhrzeiten, ein Tipp auf ein Fenster zeigt den Tag, daneben alle weiteren Termine und Hinweise. Auch: Gottesdienstordnung, Kirchenkalender, Messplan.">
 <style>
 @font-face{font-family:Geist;src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
 /* Immer hell. --wand ist die eine Farbe der Seite, sie wechselt mit dem Kirchenjahr, --ton ist dieselbe Farbe für Text */
@@ -43,8 +43,10 @@ header{background:var(--wand);padding-top:clamp(24px,4vw,44px)}
 h1{font-size:clamp(27px,4.4vw,44px);letter-spacing:-.03em;line-height:1.1}
 header .innen:has(#woche[hidden]){padding-bottom:clamp(24px,4vw,44px)}
 #alarm{margin-top:20px;padding:14px 18px;background:#fff;border-radius:10px}
-#woche{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.3vw,16px);margin-top:clamp(28px,4vw,44px)}
-.platz{position:relative;display:flex;flex-direction:column;width:100%;padding:62% 0 clamp(24px,3vw,34px);border:0;background:none;color:var(--ink);font:inherit;line-height:1.25;text-align:center}
+/* Sieben Fenster sind zu sehen, weitere Tage holt man durch Wischen. Dann schaut rechts das nächste Fenster ein Stück herein */
+#woche{--luecke:clamp(4px,1.3vw,16px);display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 6*var(--luecke))/7);gap:var(--luecke);margin-top:clamp(28px,4vw,44px);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+#woche.mehr{grid-auto-columns:calc((100% - 7*var(--luecke))/7.4)}#woche::-webkit-scrollbar{display:none}
+.platz{scroll-snap-align:start;position:relative;display:flex;flex-direction:column;width:100%;padding:62% 0 clamp(24px,3vw,34px);border:0;background:none;color:var(--ink);font:inherit;line-height:1.25;text-align:center}
 .platz svg{position:absolute;inset:0 0 clamp(10px,1.4vw,16px);width:100%;height:calc(100% - clamp(10px,1.4vw,16px));fill:#fff9}
 .platz.kein svg{fill:none;stroke:#fff;stroke-width:2;border-bottom:2px solid #fff}
 .platz span{position:relative;display:block}
@@ -52,7 +54,7 @@ header .innen:has(#woche[hidden]){padding-bottom:clamp(24px,4vw,44px)}
 .zahl{font-size:clamp(20px,5.8vw,42px);font-weight:600;letter-spacing:-.03em;line-height:1.15}
 .uhr{font-size:clamp(12px,3.4vw,17px);font-variant-numeric:tabular-nums}
 div.platz{color:color-mix(in srgb,var(--ink) 68%,var(--wand))}div.platz .zahl{font-weight:400}
-button.platz{cursor:pointer}button.platz:hover svg{fill:#fffc}
+button.platz{cursor:pointer}button.platz:focus-visible{outline-offset:-3px}button.platz:hover svg{fill:#fffc}
 button.platz[aria-pressed=true]{color:var(--ton)}button.platz[aria-pressed=true] svg{height:100%;fill:#fff;stroke:none;border:0}
 button.platz[aria-pressed=true] .uhr{font-weight:600}
 
@@ -204,10 +206,14 @@ function zeige(p,st){
   const n=kommt[0], t=kommt.find(x=>x.datum===wahl)||n;
   document.documentElement.dataset.zeit=kirchenjahr(n?.datum||heute);
   if(n){
-    // Sieben Tage ab heute. Liegt der nächste Termin später, ab dort. Nie über das Ende des Plans hinaus
+    // Ab heute bis zum Ende des Plans, mindestens sieben Tage. Liegt der nächste Termin erst in über einer Woche, ab dort
     let ab=n.datum>plus(heute,6)?n.datum:heute;
     if(plus(ab,6)>p.bis)ab=plus(p.bis,-6);
-    $('woche').innerHTML=[0,1,2,3,4,5,6].map(i=>plus(ab,i)).map(s=>platz(s,kommt.find(x=>x.datum===s),heute,t.datum)).join('');
+    const tage=[ab];while(tage.length<7||tage.at(-1)<p.bis)tage.push(plus(tage.at(-1),1));
+    const leiste=$('woche'), stelle=leiste.scrollLeft; // beim neu Zeichnen nicht zurückspringen
+    leiste.classList.toggle('mehr',tage.length>7);
+    leiste.innerHTML=tage.map(s=>platz(s,kommt.find(x=>x.datum===s),heute,t.datum)).join('');
+    leiste.scrollLeft=stelle;
     const nah=t.datum===heute?'Heute':t.datum===plus(heute,1)?'Morgen':'', wt=f(t.datum,{weekday:'long'});
     const unter=[nah&&wt,t.fest&&fest(t.fest)].filter(Boolean).join(', ');
     $('tag').innerHTML=`<h2>${nah||wt}, ${datum(t.datum)}</h2>${unter?`<p class="fest">${esc(unter)}</p>`:''}${inhalt(t)}`;
@@ -246,7 +252,8 @@ if(window.PLAN){
   $('woche').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     wahl=b.dataset.tag;zeige(PLAN,window.STATUS);
-    $('woche').querySelector(`[data-tag="${wahl}"]`)?.focus({preventScroll:true});
+    const neu=$('woche').querySelector(`[data-tag="${wahl}"]`);
+    neu?.focus({preventScroll:true});neu?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
   });
 }else{$('woche').hidden=true;$('tag').innerHTML='<h2>Termine nicht verfügbar</h2><p>Bitte den Original-Wochenplan öffnen.</p>'+wege}
 }
