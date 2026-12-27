@@ -1,234 +1,9 @@
 window.PLAN = {
  "quelle": "https://www.dioezese-linz.at/neukirchen-enknach",
- "pdf": "https://www.dioezese-linz.at/dl/OlqrJLJNlmLJqx4KJK/Woche_KW_50_bis_3112_2026_mit_lit_kal_pdf",
- "von": "2026-12-06",
- "bis": "2026-12-31",
+ "pdf": "https://www.dioezese-linz.at/dl/OlqrJLJNlmLJqx4KJK/Woche_KW_1_bis_4_2027_pdf",
+ "von": "2026-12-27",
+ "bis": "2027-01-23",
  "tage": [
-  {
-   "datum": "2026-12-06",
-   "fest": "2. Adventsonntag",
-   "kein": true,
-   "notizen": [],
-   "termine": []
-  },
-  {
-   "datum": "2026-12-08",
-   "fest": "Hochfest der ohne Erbsünde empfangenen Jungfrau und Gottesmutter Maria",
-   "kein": false,
-   "notizen": [],
-   "termine": [
-    {
-     "zeit": "08:30",
-     "titel": "Hl. Messe",
-     "notizen": [],
-     "intentionen": [
-      "Eveline und Gottfried Stadler für †Theresia Reschenhofer",
-      "Monika und Georg Beinhundner, Apfenthal für †Theresia Reschenhofer",
-      "Auf besondere Meinung aus Spenden vom Opferstock Messen"
-     ]
-    }
-   ]
-  },
-  {
-   "datum": "2026-12-11",
-   "fest": "",
-   "kein": false,
-   "notizen": [],
-   "termine": [
-    {
-     "zeit": "17:00",
-     "ab": true,
-     "titel": "Beichtgelegenheit",
-     "notizen": []
-    },
-    {
-     "zeit": "18:00",
-     "titel": "Hl. Messe",
-     "notizen": [],
-     "intentionen": [
-      "Erna und Georg Leimhofer für †Mutter Maria Buchecker zum Sterbetag",
-      "Maria Buchecker, Uttendorf für †Maria Fuchs",
-      "Franz und Annemarie Buchecker, Ranshofen für †Maria Fuchs",
-      "Fam. Herbert und Brigitte Kreil -Beinhundner für †Maria Fuchs"
-     ]
-    }
-   ]
-  },
-  {
-   "datum": "2026-12-12",
-   "fest": "",
-   "kein": true,
-   "notizen": [],
-   "termine": []
-  },
-  {
-   "datum": "2026-12-13",
-   "fest": "3. Adventsonntag (Gaudete)",
-   "kein": false,
-   "notizen": [],
-   "termine": [
-    {
-     "zeit": "08:30",
-     "titel": "Wortgottesfeier",
-     "notizen": [],
-     "intentionen": [
-      "Monika und Hans-Peter für †Mama und Schwiegermama Helga Willinger",
-      "Philipp und Benjamin für †Oma Helga Willinger",
-      "Inge Kugler für †Schwester Helga Willinger",
-      "Pfarrgemeinde für †Theresia Reschenhofer"
-     ]
-    }
-   ]
-  },
-  {
-   "datum": "2026-12-17",
-   "fest": "",
-   "kein": false,
-   "notizen": [],
-   "termine": [
-    {
-     "zeit": "07:00",
-     "titel": "Roratemesse im Pfarrheim mit anschließendem Frühstück",
-     "notizen": [
-      "Musikalische Gestaltung Rorate durch Anni und Günther Seilinger"
-     ],
-     "achtung": true,
-     "intentionen": [
-      "Maria Reschenhofer für †Nachbarn Walter Reck",
-      "Franz und Erna Schmitzberger für †Walter Reck",
-      "Fam. Brigitte und Karl Schmitzberger für beiderseits †Verwandtschaft"
-     ]
-    },
-    {
-     "zeit": "10:30",
-     "titel": "Hl. Messe anlässlich der Weihnachtsfeier der Älteren Generation",
-     "notizen": [
-      "Musikalische Gestaltung durch den Kirchenchor"
-     ],
-     "achtung": true,
-     "intentionen": [
-      "Johann und Elfriede Vogl für †Cousin Josef Mairinger",
-      "Alois und Maria Vogl für †Cousin Josef Mairinger",
-      "Marianne Hangöbl mit Familie für †Cousin Josef Mairinger",
-      "Anna und Erwin Wolfersberger für †Josef Mairinger",
-      "Manfred Beinhundner für †Nachbar Josef Mairinger",
-      "Auf besondere Meinung aus Spenden vom Opferstock Messen"
-     ]
-    }
-   ]
-  },
-  {
-   "datum": "2026-12-18",
-   "fest": "",
-   "kein": false,
-   "notizen": [],
-   "termine": [
-    {
-     "zeit": "18:00",
-     "titel": "Hl. Messe",
-     "notizen": [],
-     "intentionen": [
-      "Maria Reschenhofer für †Ingeborg Hainzl-Dafner",
-      "Johanna und Georg Brandstätter für †Ingeborg Hainzl-Dafner",
-      "Fam. Helga Martlmüller für †Ingeborg Hainzl-Dafner",
-      "Fam. Vitzthum für †Ingeborg Hainzl-Dafner",
-      "Zu Ehren der Hl. Katharina und des Hl. Antonius"
-     ]
-    }
-   ]
-  },
-  {
-   "datum": "2026-12-19",
-   "fest": "",
-   "kein": false,
-   "notizen": [],
-   "termine": [
-    {
-     "zeit": "18:00",
-     "titel": "Hl. Messe",
-     "notizen": [
-      "Musikalische Gestaltung durch Trachtenmusik Neukirchen"
-     ],
-     "intentionen": [
-      "Hilde Wiesner für †Vater Josef Würflingsdobler",
-      "Zum Andenken an alle †Zechpröbste",
-      "Elfriede Russinger für †Gatten und Vater und Sohn Albert",
-      "Maria Wimmer für †Vater und Opa Franz Piereder"
-     ]
-    }
-   ]
-  },
-  {
-   "datum": "2026-12-20",
-   "fest": "4. Adventsonntag",
-   "kein": true,
-   "notizen": [],
-   "termine": []
-  },
-  {
-   "datum": "2026-12-23",
-   "fest": "",
-   "kein": false,
-   "notizen": [],
-   "termine": [
-    {
-     "zeit": "16:00",
-     "titel": "Urwahl des neuen Pfarrgemeinderates",
-     "notizen": [],
-     "bis": "18:00",
-     "ort": "Musikschule"
-    }
-   ]
-  },
-  {
-   "datum": "2026-12-24",
-   "fest": "Heiliger Abend",
-   "kein": false,
-   "notizen": [
-    "Keine Mette in der Nacht!"
-   ],
-   "termine": [
-    {
-     "zeit": "14:00",
-     "titel": "Urwahl des neuen Pfarrgemeinderates",
-     "notizen": [],
-     "bis": "15:00",
-     "ort": "Pfarrkirche"
-    },
-    {
-     "zeit": "15:00",
-     "titel": "Christmette (Wortgottesfeier)",
-     "notizen": [
-      "Gestaltung durch das Kinderliturgie-Team",
-      "Alle - Groß und Klein - sind herzlich dazu eingeladen!"
-     ],
-     "intentionen": [
-      "Zu Ehren aller Schutzengel",
-      "Auf besondere Meinung"
-     ]
-    }
-   ]
-  },
-  {
-   "datum": "2026-12-25",
-   "fest": "Hochfest der Geburt des Herrn · Weihnachten",
-   "kein": false,
-   "notizen": [],
-   "termine": [
-    {
-     "zeit": "08:30",
-     "titel": "Festgottesdienst für die Pfarrgemeinde",
-     "notizen": []
-    }
-   ]
-  },
-  {
-   "datum": "2026-12-26",
-   "fest": "Hl. Stephanus",
-   "kein": true,
-   "notizen": [],
-   "termine": []
-  },
   {
    "datum": "2026-12-27",
    "fest": "Fest der Heiligen Familie",
@@ -265,6 +40,195 @@ window.PLAN = {
      ]
     }
    ]
+  },
+  {
+   "datum": "2027-01-01",
+   "fest": "Hochfest der Gottesmutter Maria",
+   "kein": false,
+   "notizen": [],
+   "termine": [
+    {
+     "zeit": "18:00",
+     "titel": "Hl. Messe mit Sendung der Sternsinger",
+     "notizen": [],
+     "intentionen": [
+      "Fam. Erich und Maria Mayer für †Barbara Schreiner",
+      "Adolf Mayer für †Barbara Schreiner",
+      "Leimer Regina für †Barbara Schreiner",
+      "Pfarrgemeinde für †Alois Fuchs"
+     ]
+    }
+   ]
+  },
+  {
+   "datum": "2027-01-02",
+   "fest": "",
+   "kein": false,
+   "notizen": [],
+   "termine": [
+    {
+     "zeit": "18:00",
+     "titel": "Hl. Messe",
+     "notizen": [
+      "2. Sonntag nach Weihnachten 3.1. Kein Gottesdienst in Neukirchen!"
+     ],
+     "intentionen": [
+      "Fam. Josef Seidl für †Maria und Josef Seidl zum Sterbetag",
+      "Josef Permanschlager für †Onkel Josef Neuländner",
+      "Johann Permanschlager für †Onkel Josef Neuländner",
+      "Fam. Johann und Resi Schacherbauer für †Onkel Josef Neuländner",
+      "Fam. Berner für †Onkel Josef Neuländner"
+     ]
+    }
+   ]
+  },
+  {
+   "datum": "2027-01-06",
+   "fest": "Erscheinung des Herrn",
+   "kein": false,
+   "notizen": [],
+   "termine": [
+    {
+     "zeit": "10:00",
+     "titel": "Hl. Messe mit den Sternsingern",
+     "notizen": [],
+     "intentionen": [
+      "Fam. Erich und Maria Mayer für †Alois Fuchs",
+      "Katharina Fuchs für †Alois Fuchs",
+      "Fam. Wurmshuber Erna für †Schwiegermutter Theresia Wurmshuber",
+      "Hofbauer Regina und Manfred für †Mutter Theresia Wurmshuber"
+     ]
+    }
+   ]
+  },
+  {
+   "datum": "2027-01-08",
+   "fest": "",
+   "kein": false,
+   "notizen": [],
+   "termine": [
+    {
+     "zeit": "18:00",
+     "titel": "Hl. Messe",
+     "notizen": [],
+     "intentionen": [
+      "Fam. Perschl für †Nachbarn Johann Rieder",
+      "Fam. Brunthaler Lydia für †Nachbarn Johann Rieder",
+      "Fam. Elfriede Schmitzberger für †Nachbarn Johann Rieder",
+      "Auf besondere Meinung aus Spenden vom Opferstock Messen"
+     ]
+    }
+   ]
+  },
+  {
+   "datum": "2027-01-09",
+   "fest": "",
+   "kein": true,
+   "notizen": [],
+   "termine": []
+  },
+  {
+   "datum": "2027-01-10",
+   "fest": "Wortgottesfeier",
+   "kein": false,
+   "notizen": [],
+   "termine": [
+    {
+     "zeit": "10:00",
+     "titel": "Taufe des Herrn",
+     "notizen": [],
+     "intentionen": [
+      "Elfriede Pommer für †Vater zum Sterbetag",
+      "Elfriede Pommer für †Verwandten Herbert Kreihammer",
+      "Pögl Fritz für †Freund Heinrich Göbl",
+      "Pögl Florian für †Freund Heinrich Göbl",
+      "Pfarrgemeinde für †Walter Reck"
+     ]
+    }
+   ]
+  },
+  {
+   "datum": "2027-01-15",
+   "fest": "",
+   "kein": false,
+   "notizen": [],
+   "termine": [
+    {
+     "zeit": "18:00",
+     "titel": "Hl. Messe",
+     "notizen": [],
+     "intentionen": [
+      "Johann Kreihammer mit Franziska für †Theresia Reschenhofer",
+      "Geschwister Scharinger, Steinerwirt für †Theresia Reschenhofer",
+      "Fam. Hilde Laimighofer für †Theresia Reschenhofer",
+      "Brenfurnerfamilie für †fMaria Fuchs",
+      "Rosi Seidl, Handenberg für †Maria Fuchs"
+     ]
+    }
+   ]
+  },
+  {
+   "datum": "2027-01-16",
+   "fest": "",
+   "kein": false,
+   "notizen": [],
+   "termine": [
+    {
+     "zeit": "18:00",
+     "titel": "Hl. Messe",
+     "notizen": [
+      "2. Sonntag im Jahreskreis 17.1. Kein Gottesdienst in Neukirchen!"
+     ],
+     "intentionen": [
+      "Fam. Hemetsberger für †Barbara Schreiner",
+      "Manfred und Claudia Weindl für †Barbara Schreiner",
+      "Helmut und Helga Seidl für †Barbara Schreiner",
+      "Fam. Hubert und Barbara Wengler für †Johann Schmitzberger",
+      "Fam. Georg und Hilde Feldbacher für †Onkel Josef Neuländner",
+      "Pfarrgemeinde für †Josef Neuländner"
+     ]
+    }
+   ]
+  },
+  {
+   "datum": "2027-01-22",
+   "fest": "",
+   "kein": false,
+   "notizen": [],
+   "termine": [
+    {
+     "zeit": "18:00",
+     "titel": "Hl. Messe",
+     "notizen": [],
+     "intentionen": [
+      "Hermann Reschenhofer für †Ingeborg Hainzl-Dafner",
+      "Rosa Stopfner für †Ingeborg Hainzl-Dafner",
+      "Auf besondere Meinung aus Spenden vom Opferstock Messen",
+      "Pfarrgemeinde für †Heinrich Göbl"
+     ]
+    }
+   ]
+  },
+  {
+   "datum": "2027-01-23",
+   "fest": "",
+   "kein": true,
+   "notizen": [
+    "2. Sonntag im Jahreskreis 24.1. / Gottesdienst für die Pfarrgemeinde"
+   ],
+   "termine": [
+    {
+     "zeit": "10:00",
+     "titel": "Gottesdienst",
+     "notizen": [],
+     "intentionen": [
+      "Fam. Elisabeth und Norbert Hötzenauer mit Stefan und Wanda für †Mama, Schwiegermama und Oma Franziska Pommer",
+      "Josef u. Ursula Pommer m.Fam. für †Mama, Oma u.Urlioma Franziska Pommer",
+      "Fam. Johanna Ebner für †Cousine Franziska Pommer",
+      "Fam. Pommer Josef, Steinhofer für †Firmpatin Franziska Pommer"
+     ]
+    }
+   ]
   }
  ],
  "infos": [
@@ -292,19 +256,11 @@ window.PLAN = {
    ]
   },
   {
-   "titel": "„Sei so frei“ Sammlung",
+   "titel": "-Sammlung",
    "zeiten": [],
    "text": [
-    "Am So, 13.12. bitten wir herzlich mit der „Sei so frei“ Sammlung um Ihre Spende"
-   ],
-   "bis": "2026-12-13"
-  },
-  {
-   "titel": "Elisabeth-Sammlung",
-   "zeiten": [],
-   "text": [
-    "Ergebnis: € 364,80",
-    "Vielen Dank für Ihre Unterstützung!"
+    "Das Ergebnis der diesjährigen „Sei so frei“-Sammlung beträgt € 175,--",
+    "Ganz herzlichen Dank für Ihre Spende!"
    ]
   },
   {
@@ -315,24 +271,31 @@ window.PLAN = {
    ]
   },
   {
+   "titel": "",
+   "zeiten": [],
+   "text": [
+    "Die Sternsinger ziehen am Mo, 4.1.27 von Haus zu Haus:",
+    "Sie bitten um eine Spende für Projekte zur Selbsthilfe für Menschen in den ärmsten Ländern der Welt. Vielen Dank für Ihre Hilfe!"
+   ]
+  },
+  {
+   "titel": "",
+   "zeiten": [],
+   "text": [
+    "Am Mi, 6.1. wird nach dem Gottesdienst die Epiphaniekollekte abgehalten und wir bitten Sie um Ihre Spende. Das gesammelte Geld wird für die Ausbildung von Priestern in der Dritten Welt verwendet"
+   ],
+   "bis": "2027-01-06"
+  },
+  {
    "titel": "Pfarrkanzlei",
    "zeiten": [],
    "text": [
     "Über die Feiertage geschlossen",
-    "Ab Di., 12. Jänner 2027 wieder zu den gewohnten Bürozeiten erreichbar"
+    "Ab Di., 12. Jänner wieder zu den gewohnten Bürozeiten erreichbar"
    ]
-  },
-  {
-   "titel": "Urwahl des neuen Pfarrgemeinderates",
-   "zeiten": [],
-   "text": [
-    "Am 23. Dezember findet von 16 bis 18 Uhr in der Musikschule und am 24. Dezember von 14 bis 15 Uhr in unserer Pfarrkirche die Urwahl des neuen Pfarrgemeinderates statt",
-    "Die Stimmzettel liegen ab dem 28. November am Schriftenstand in der Kirche auf",
-    "Alle weiteren Informationen zur Wahl finden Sie direkt auf dem Stimmzettel",
-    "Wir freuen uns über eine rege Teilnahme und laden alle Pfarrangehörigen herzlich ein, sich an der Wahl zu beteiligen. Gemeinsam möchten wir dazu beitragen, dass der zukünftige Pfarrgemeinderat mit neuen Impulsen, Freude und Engagement das Leben unserer Pfarrgemeinde aktiv mitgestaltet und sichtbar prägt"
-   ],
-   "bis": "2026-12-24"
   }
  ],
- "warnungen": []
+ "warnungen": [
+  "2027-01-23 10:00: Art des Termins nicht erkannt"
+ ]
 };
