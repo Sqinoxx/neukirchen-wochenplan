@@ -1,1 +1,1 @@
-window.STATUS = {"geprueft": "2026-12-28T05:21:28+00:00"};
+window.STATUS = {"geprueft": "2026-12-28T16:22:28+00:00"};
