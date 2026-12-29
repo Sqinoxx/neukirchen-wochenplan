@@ -2,7 +2,7 @@ window.PLAN = {
  "quelle": "https://www.dioezese-linz.at/neukirchen-enknach",
  "pdf": "https://www.dioezese-linz.at/dl/OlqrJLJNlmLJqx4KJK/Woche_KW_1_bis_4_2027_pdf",
  "von": "2026-12-27",
- "bis": "2027-01-23",
+ "bis": "2027-01-24",
  "tage": [
   {
    "datum": "2026-12-27",
@@ -69,9 +69,7 @@ window.PLAN = {
     {
      "zeit": "18:00",
      "titel": "Hl. Messe",
-     "notizen": [
-      "2. Sonntag nach Weihnachten 3.1. Kein Gottesdienst in Neukirchen!"
-     ],
+     "notizen": [],
      "intentionen": [
       "Fam. Josef Seidl für †Maria und Josef Seidl zum Sterbetag",
       "Josef Permanschlager für †Onkel Josef Neuländner",
@@ -81,6 +79,13 @@ window.PLAN = {
      ]
     }
    ]
+  },
+  {
+   "datum": "2027-01-03",
+   "fest": "2. Sonntag nach Weihnachten",
+   "kein": true,
+   "notizen": [],
+   "termine": []
   },
   {
    "datum": "2027-01-06",
@@ -129,13 +134,13 @@ window.PLAN = {
   },
   {
    "datum": "2027-01-10",
-   "fest": "Wortgottesfeier",
+   "fest": "Taufe des Herrn",
    "kein": false,
    "notizen": [],
    "termine": [
     {
      "zeit": "10:00",
-     "titel": "Taufe des Herrn",
+     "titel": "Wortgottesfeier",
      "notizen": [],
      "intentionen": [
       "Elfriede Pommer für †Vater zum Sterbetag",
@@ -176,9 +181,7 @@ window.PLAN = {
     {
      "zeit": "18:00",
      "titel": "Hl. Messe",
-     "notizen": [
-      "2. Sonntag im Jahreskreis 17.1. Kein Gottesdienst in Neukirchen!"
-     ],
+     "notizen": [],
      "intentionen": [
       "Fam. Hemetsberger für †Barbara Schreiner",
       "Manfred und Claudia Weindl für †Barbara Schreiner",
@@ -189,6 +192,13 @@ window.PLAN = {
      ]
     }
    ]
+  },
+  {
+   "datum": "2027-01-17",
+   "fest": "2. Sonntag im Jahreskreis",
+   "kein": true,
+   "notizen": [],
+   "termine": []
   },
   {
    "datum": "2027-01-22",
@@ -213,13 +223,18 @@ window.PLAN = {
    "datum": "2027-01-23",
    "fest": "",
    "kein": true,
-   "notizen": [
-    "2. Sonntag im Jahreskreis 24.1. / Gottesdienst für die Pfarrgemeinde"
-   ],
+   "notizen": [],
+   "termine": []
+  },
+  {
+   "datum": "2027-01-24",
+   "fest": "2. Sonntag im Jahreskreis",
+   "kein": false,
+   "notizen": [],
    "termine": [
     {
      "zeit": "10:00",
-     "titel": "Gottesdienst",
+     "titel": "Gottesdienst für die Pfarrgemeinde",
      "notizen": [],
      "intentionen": [
       "Fam. Elisabeth und Norbert Hötzenauer mit Stefan und Wanda für †Mama, Schwiegermama und Oma Franziska Pommer",
@@ -256,10 +271,10 @@ window.PLAN = {
    ]
   },
   {
-   "titel": "-Sammlung",
+   "titel": "„Sei so frei“-Sammlung",
    "zeiten": [],
    "text": [
-    "Das Ergebnis der diesjährigen „Sei so frei“-Sammlung beträgt € 175,--",
+    "Ergebnis: € 175,--",
     "Ganz herzlichen Dank für Ihre Spende!"
    ]
   },
@@ -295,7 +310,5 @@ window.PLAN = {
    ]
   }
  ],
- "warnungen": [
-  "2027-01-23 10:00: Art des Termins nicht erkannt"
- ]
+ "warnungen": []
 };

@@ -18,7 +18,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="claude:search" content="Übersicht der Gottesdienste und Termine der Pfarre Neukirchen an der Enknach, aus dem Wochenplan der Pfarre ausgelesen. Oben die Tage als wischbare Reihe von Kirchenfenstern mit den Uhrzeiten, ein Tipp auf ein Fenster zeigt den Tag, daneben alle weiteren Termine und Hinweise. Auch: Gottesdienstordnung, Kirchenkalender, Messplan.">
+<meta name="claude:search" content="Übersicht der Gottesdienste und Termine der Pfarre Neukirchen an der Enknach, aus dem Wochenplan der Pfarre ausgelesen. Oben die Tage als Reihe zum Wischen oder Blättern mit Pfeilen, von Kirchenfenstern mit den Uhrzeiten, ein Tipp auf ein Fenster zeigt den Tag, daneben alle weiteren Termine und Hinweise. Auch: Gottesdienstordnung, Kirchenkalender, Messplan.">
 <style>
 @font-face{font-family:Geist;src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
 /* Immer hell. --wand ist die eine Farbe der Seite, sie wechselt mit dem Kirchenjahr, --ton ist dieselbe Farbe für Text */
@@ -41,10 +41,16 @@ summary{min-height:48px;padding-block:11px;cursor:pointer;font-weight:600}
 /* Die Wand mit den Fenstern. Das offene Fenster reicht bis zum Boden und geht in die Seite darunter über */
 header{background:var(--wand);padding-top:clamp(24px,4vw,44px)}
 h1{font-size:clamp(27px,4.4vw,44px);letter-spacing:-.03em;line-height:1.1}
-header .innen:has(#woche[hidden]){padding-bottom:clamp(24px,4vw,44px)}
+header .innen:has(#reihe[hidden]){padding-bottom:clamp(24px,4vw,44px)}
 #alarm{margin-top:20px;padding:14px 18px;background:#fff;border-radius:10px}
-/* Sieben Fenster sind zu sehen, weitere Tage holt man durch Wischen. Rechts schaut das nächste Fenster ein Stück herein */
-#woche{--luecke:clamp(4px,1.3vw,16px);display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 7*var(--luecke))/7.4);gap:var(--luecke);margin-top:clamp(28px,4vw,44px);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+/* Sieben Fenster sind zu sehen, weitere Tage holt man durch Wischen oder mit den Pfeilen. Darüber steht, welcher Monat gerade zu sehen ist */
+#reihe{margin-top:clamp(18px,3vw,32px)}
+.blaettern{display:flex;align-items:center;gap:8px}
+#monat{flex:1;font-weight:600;font-size:clamp(16px,2.2vw,20px);line-height:1.25}
+.pfeil{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--ton);cursor:pointer}
+.pfeil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pfeil[aria-disabled=true]{background:#fff6;color:color-mix(in srgb,var(--ton) 35%,var(--wand));cursor:default}
+#woche{--luecke:clamp(4px,1.3vw,16px);display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 6*var(--luecke))/7);gap:var(--luecke);margin-top:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 #woche::-webkit-scrollbar{display:none}
 .platz{scroll-snap-align:start;position:relative;display:flex;flex-direction:column;width:100%;padding:62% 0 clamp(24px,3vw,34px);border:0;background:none;color:var(--ink);font:inherit;line-height:1.25;text-align:center}
 .platz svg{position:absolute;inset:0 0 clamp(10px,1.4vw,16px);width:100%;height:calc(100% - clamp(10px,1.4vw,16px));fill:#fff9}
@@ -104,7 +110,9 @@ footer p+p{margin-top:8px}#impressum{margin-top:12px}#impressum summary,footer b
 #pdf{display:inline-block;padding-block:8px;font-weight:600;font-size:18px}
 
 @media(min-width:820px){#tage:has(#weitere:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  #tag{position:sticky;top:28px;align-self:start}#weitere{border-left:2px solid var(--linie);padding-left:clamp(28px,4.5vw,56px)}}
+  #tag{align-self:start}#weitere{border-left:2px solid var(--linie);padding-left:clamp(28px,4.5vw,56px)}}
+/* Der gewählte Tag bleibt beim Blättern stehen, aber nur wenn er ins Fenster passt */
+@media(min-width:820px) and (min-height:760px){#tag{position:sticky;top:28px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -112,7 +120,12 @@ footer p+p{margin-top:8px}#impressum{margin-top:12px}#impressum summary,footer b
 <header class="band"><div class="innen">
   <h1>Gottesdienste in Neukirchen an der Enknach</h1>
   <p id="alarm" role="alert" hidden></p>
-  <div id="woche" role="group" aria-label="Tag wählen"></div>
+  <div id="reihe">
+    <div class="blaettern"><p id="monat" aria-live="polite"></p>
+      <button type="button" class="pfeil" id="zurueck" aria-label="Frühere Tage" aria-controls="woche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="pfeil" id="vor" aria-label="Spätere Tage" aria-controls="woche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div id="woche" role="group" aria-label="Tag wählen"></div>
+  </div>
 </div></header>
 
 <main>
@@ -179,14 +192,33 @@ const montag=s=>plus(s,-((D(s).getUTCDay()+6)%7));
 const BOGEN='<svg viewBox="0 0 100 1000" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M1 999V87A99 99 0 0 1 50 1A99 99 0 0 1 99 87V999Z"/></svg>';
 function platz(s,t,heute,offen,bis){
   const text=`<span class="wtag">${s===heute?'Heute':f(s,{weekday:'short'}).replace('.','')}</span><span class="zahl">${+s.slice(8)}</span>`;
-  if(!t)return`<div class="platz">${text}${s>bis?'<span class="bald">kommt noch</span>':''}</div>`;
+  if(!t)return`<div class="platz" data-s="${s}">${text}${s>bis?'<span class="bald">kommt noch</span>':''}</div>`;
   const uhren=t.termine.map(x=>x.zeit.replace(/^0/,'')), leer=!uhren.length;
-  return`<button type="button" class="platz${leer?' kein':''}" data-tag="${s}" aria-pressed="${s===offen}" aria-label="${f(s,{weekday:'long'})}, ${datum(s)}: ${
+  return`<button type="button" class="platz${leer?' kein':''}" data-s="${s}" data-tag="${s}" aria-pressed="${s===offen}" aria-label="${f(s,{weekday:'long'})}, ${datum(s)}: ${
     leer?(t.kein?'kein Gottesdienst':'Hinweis'):uhren.join(' und ')+' Uhr'}">${BOGEN}${text}${(leer?[t.kein?'kein':'']:uhren).map(u=>`<span class="uhr">${u}</span>`).join('')}</button>`;
 }
 const PFARRE='https://www.dioezese-linz.at/neukirchen-enknach';
 // Wohin, wenn die Seite nicht weiterhelfen kann
 const wege=`<p class="wege"><a href="${PFARRE}">Zur Pfarrseite mit dem Wochenplan</a><a href="tel:+4377292206">Kanzlei anrufen: 07729/2206</a></p>`;
+
+// Monat der sichtbaren Tage anzeigen und die Pfeile am Anfang und Ende ausgrauen
+function blaettern(){
+  const l=$('woche'), r=l.getBoundingClientRect();
+  const da=[...l.children].filter(k=>{const b=k.getBoundingClientRect(),m=b.left+b.width/2;return m>r.left&&m<r.right});
+  if(!da.length)return;
+  const a=da[0].dataset.s, b=da.at(-1).dataset.s, m=s=>f(s,{month:'long'}), j=s=>s.slice(0,4);
+  const text=a.slice(0,7)===b.slice(0,7)?`${m(a)} ${j(a)}`:`${m(a)}${j(a)===j(b)?'':' '+j(a)} – ${m(b)} ${j(b)}`;
+  const fest=text.replace(/ (\d{4})/g,'\u00a0$1'); // am Handy nur beim Strich umbrechen, nicht vor der Jahreszahl
+  if($('monat').textContent!==fest)$('monat').textContent=fest;
+  $('zurueck').setAttribute('aria-disabled',l.scrollLeft<2);
+  $('vor').setAttribute('aria-disabled',l.scrollLeft>l.scrollWidth-l.clientWidth-2);
+}
+// Ein Klick blättert um so viele Tage weiter, wie zu sehen sind
+function blaettere(richtung){
+  const l=$('woche'), k=l.children; if(k.length<2)return;
+  const breit=k[1].getBoundingClientRect().left-k[0].getBoundingClientRect().left;
+  l.scrollBy({left:richtung*Math.round(l.clientWidth/breit)*breit,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
 
 let wahl; // angetippter Tag, sonst der nächste
 function zeige(p,st){
@@ -216,7 +248,8 @@ function zeige(p,st){
     const unter=[nah&&wt,t.fest&&fest(t.fest)].filter(Boolean).join(', ');
     $('tag').innerHTML=`<h2>${nah||wt}, ${datum(t.datum)}</h2>${unter?`<p class="fest">${esc(unter)}</p>`:''}${inhalt(t)}`;
   }else $('tag').innerHTML='<h2>Der neue Wochenplan ist noch nicht da</h2><p>Im letzten Plan stehen keine weiteren Termine.</p>'+wege;
-  $('woche').hidden=!n;
+  $('reihe').hidden=!n;
+  blaettern();
   const wochen=new Map();
   for(const x of kommt)if(x!==t){const m=montag(x.datum);wochen.set(m,[...(wochen.get(m)||[]),x])}
   const name=m=>m===montag(heute)?'Diese Woche':m===plus(montag(heute),7)?'Nächste Woche':`Woche ab ${datum(m)}`;
@@ -247,13 +280,17 @@ function zeige(p,st){
 if(window.PLAN){
   zeige(PLAN,window.STATUS);
   document.addEventListener('visibilitychange',()=>document.hidden||zeige(PLAN,window.STATUS));
+  $('zurueck').addEventListener('click',()=>blaettere(-1));
+  $('vor').addEventListener('click',()=>blaettere(1));
+  $('woche').addEventListener('scroll',blaettern,{passive:true});
+  new ResizeObserver(blaettern).observe($('woche'));
   $('woche').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     wahl=b.dataset.tag;zeige(PLAN,window.STATUS);
     const neu=$('woche').querySelector(`[data-tag="${wahl}"]`);
     neu?.focus({preventScroll:true});neu?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
   });
-}else{$('woche').hidden=true;$('tag').innerHTML='<h2>Termine nicht verfügbar</h2><p>Bitte den Original-Wochenplan öffnen.</p>'+wege}
+}else{$('reihe').hidden=true;$('tag').innerHTML='<h2>Termine nicht verfügbar</h2><p>Bitte den Original-Wochenplan öffnen.</p>'+wege}
 }
 </script>
 </body>

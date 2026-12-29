@@ -123,6 +123,24 @@ class Test(unittest.TestCase):
                 self.assertEqual([(x["zeit"], x["titel"]) for x in tage[datum]["termine"]], [("18:00", "Hl. Messe")])
                 self.assertEqual(plan["warnungen"], [])
 
+    def test_sonntag_mit_nummer(self):
+        tage, plan = self.lies("SA 23.1. KEIN Gottesdienst in Neukirchen!",
+                               "2. Sonntag im Jahreskreis 24.1. / Gottesdienst für die Pfarrgemeinde", "10.00 Eva Muster für †Max",
+                               "2. Sonntag nach Weihnachten 31.1. KEIN Gottesdienst in Neukirchen!")
+        self.assertEqual((tage["2027-01-23"]["kein"], tage["2027-01-23"]["termine"]), (True, []))
+        self.assertEqual(tage["2027-01-24"]["fest"], "2. Sonntag im Jahreskreis")
+        self.assertEqual(tage["2027-01-24"]["termine"][0]["titel"], "Gottesdienst für die Pfarrgemeinde")
+        self.assertTrue(tage["2027-01-31"]["kein"])
+        self.assertEqual(plan["warnungen"], [])
+
+    def test_taufe_des_herrn_ist_ein_fest(self):
+        x = self.lies("SO 10.1. TAUFE DES HERRN / Wortgottesfeier", "10.00")[0]["2027-01-10"]
+        self.assertEqual((x["fest"], x["termine"][0]["titel"]), ("Taufe des Herrn", "Wortgottesfeier"))
+
+    def test_sammlung_mit_bindestrich(self):
+        k = s.kurz({"titel": "", "text": ['Das Ergebnis der diesjährigen "Sei so frei"-Sammlung beträgt € 100,--.']})
+        self.assertEqual((k["titel"], k["text"]), ("„Sei so frei“-Sammlung", ["Ergebnis: € 100,--"]))
+
     def test_datum_ausgeschrieben_oder_mit_jahr(self):
         for zeile in ["SA 9. Jänner / Hl. Messe", "Samstag, 9. Jan. / Hl. Messe", "SA 9.1.2027 / Hl. Messe",
                       "SA, den 9.1. / Hl. Messe", "SA 09.01. / Hl. Messe"]:

@@ -33,13 +33,13 @@ MON = "|".join(MONATE)
 MON_KURZ = "jän|jan|feb|mär|apr|jun|jul|aug|sept|sep|okt|nov|dez"
 R_MONATSNAME = re.compile(rf"\b(\d{{1,2}})\.\s*({MON}|{MON_KURZ})(?![a-zäöü])\.?", re.I)
 
-# "DI 8.12./ ..." | "Sonntag 27.12. / ..." | "3. ADVENTSONNTAG (Gaudete) - 13.12. /..." |
+# "DI 8.12./ ..." | "Sonntag 27.12. / ..." | "2. Sonntag im Jahreskreis 24.1. / ..." | "3. ADVENTSONNTAG (Gaudete) - 13.12. /..." |
 # "Palmsonntag 21.3. / ..." | "CHRISTI HIMMELFAHRT - DO 6.5. / ..."
 KUERZEL = r"(?:MO|DI|MI|D[O0]|FR|SA|SO)"
 WTAG = r"(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)"
 R_KOPF = re.compile(
     rf"^(?:(?P<tag>(?i:{KUERZEL}|{WTAG})\b\.?,?)"
-    rf"|(?!KEIN)(?P<fest>.*?{WTAG.upper()}.*?\s*[-–]|(?:\d{{1,2}}\.\s*)?\w*{WTAG}\b[^†\d]*?"
+    rf"|(?!KEIN)(?P<fest>.*?{WTAG.upper()}.*?\s*[-–]|(?:\d{{1,2}}\.\s*)?\w*(?i:{WTAG})\b[^†\d]*?"
     r"|(?:\d{1,2}\.\s+)?[A-ZÄÖÜ][A-ZÄÖÜ .,()–-]{3,}?))\s*"
     r"(?:(?i:de[nr])\s+)?(?P<t>\d{1,2})\.\s?(?P<m>\d{1,2})\.(?:\s?20\d\d(?![.:]?\d))?(?P<rest>.*)$")
 R_ZEIT = re.compile(r"^(?:um\s+)?(?P<h>\d{1,2})(?:[.:](?P<m>[0-5]\d)(?![\d.])|(?=\s*!*\s*(?:Uhr|h)\b))"
@@ -51,7 +51,7 @@ R_HINWEISE = re.compile(r"^(?:VERLAUTBARUNG|MITTEILUNG|ANKÜNDIGUNG|PFARRNACHRIC
 R_BEICHTE = re.compile(r"^(Beicht\w*)\s+(ab|um)\s+(\d{1,2})(?:[.:](\d{2}))?\s*Uhr", re.I)
 R_KEIN = re.compile(r"\bKEINE?\s+(?:Gottesdienst|Messe|Hl\. Messe|Wortgottes).*$", re.I)
 DIENST = re.compile(r"Messe|gottesfeier|Gottesdienst|Andacht|Mette|Vesper|Rorate|Rosenkranz|"
-                    r"Prozession|Taufe|Firmung|Erstkommunion|Kreuzweg|Liturgie|Feier vom", re.I)
+                    r"Prozession|Taufe(?! des Herrn)|Firmung|Erstkommunion|Kreuzweg|Liturgie|Feier vom", re.I)
 ERLAUBT = re.compile(DIENST.pattern + r"|Gestaltung|Frühstück|Pfarrheim|Pfarrcafe|Pfarrcafé|Agape|"
                      r"eingeladen|Einladung|Beicht|weihe|Segnung|Treffpunkt|anschl", re.I)
 INTENTION = re.compile(r"†|\bMeinung\b|Zu Ehren|Zum Andenken|Opferstock|lebenden|Sterbetag|Geburtstag|^Fam\.|"
@@ -431,11 +431,11 @@ def kurz(block):
         if not titel:
             if m := re.match(r"^Am ([A-ZÄÖÜ][\w-]*-\w+) ist (?:jeweils )?(.+)$", t):
                 titel, t = m[1], m[2]
-            elif m := re.match(r"^Das Ergebnis der (?:heurigen |diesjährigen )?(.+?) beläuft sich auf (.+?)\.?$", t):
+            elif m := re.match(r"^Das Ergebnis der (?:heurigen |diesjährigen )?(.+?) (?:beläuft sich auf|beträgt) (.+?)\.?$", t):
                 titel, t = m[1], f"Ergebnis: {m[2]}"
             elif m := re.match(r"^(?:Die|Der|Das|Unsere?) ([A-ZÄÖÜ][\w-]+) (?:ist|sind|bleibt|hat) (.+)$", t):
                 titel, t = m[1], m[2]
-            elif m := re.search(r"((?:„[^“]+“ )?[\w-]*[Ss]ammlung)\b", t):
+            elif m := re.search(r"((?:„[^“]+“[ -])?[\w-]*[Ss]ammlung)\b", t):
                 titel = m[1]
         t = re.sub(r"\bsind wir wieder\b", "wieder", t)
         texte.append((t[0].upper() + t[1:]).rstrip("."))
